@@ -14,7 +14,6 @@ interface OppgavefilterPanelProps {
 	addGruppeOperation?: QueryFunction;
 	køvisning?: boolean;
 	paakrevdeKoder?: string[];
-	readOnlyKoder?: string[];
 }
 
 const OppgavefilterPanel = ({
@@ -22,9 +21,8 @@ const OppgavefilterPanel = ({
 	addGruppeOperation,
 	køvisning,
 	paakrevdeKoder,
-	readOnlyKoder = [],
 }: OppgavefilterPanelProps) => {
-	const { readOnly: contextReadOnly } = useContext(FilterContext);
+	const { readOnly } = useContext(FilterContext);
 
 	if (oppgavefilter.type === 'feltverdi' && oppgavefilter.kode === null) {
 		return (
@@ -32,7 +30,6 @@ const OppgavefilterPanel = ({
 				oppgavefilter={oppgavefilter}
 				addGruppeOperation={addGruppeOperation}
 				paakrevdeKoder={paakrevdeKoder}
-				readOnlyKoder={readOnlyKoder}
 			/>
 		);
 	}
@@ -41,13 +38,13 @@ const OppgavefilterPanel = ({
 		return (
 			<Kriterie
 				oppgavefilter={oppgavefilter}
-				kanSlettes={!contextReadOnly && !paakrevdeKoder?.includes(oppgavefilter.kode)}
-				readOnly={contextReadOnly || readOnlyKoder.includes(oppgavefilter.kode)}
+				kanSlettes={!readOnly && !paakrevdeKoder?.includes(oppgavefilter.kode)}
+				readOnly={readOnly}
 			/>
 		);
 	}
 	if (oppgavefilter.type === 'combine') {
-		return <FilterGruppe oppgavefilter={oppgavefilter} køvisning={køvisning} readOnlyKoder={readOnlyKoder} />;
+		return <FilterGruppe oppgavefilter={oppgavefilter} køvisning={køvisning} />;
 	}
 
 	return assertNever(oppgavefilter);
@@ -56,9 +53,8 @@ const OppgavefilterPanel = ({
 interface FilterGruppeProps {
 	oppgavefilter: IdentifiedCombineOppgavefilter;
 	køvisning: boolean;
-	readOnlyKoder: string[];
 }
-const FilterGruppe = ({ oppgavefilter, køvisning, readOnlyKoder }: FilterGruppeProps) => {
+const FilterGruppe = ({ oppgavefilter, køvisning }: FilterGruppeProps) => {
 	const { updateQuery, readOnly } = useContext(FilterContext);
 	const handleToggle = (value: string) => {
 		updateQuery([updateFilter(oppgavefilter._nodeId, { combineOperator: value })]);
@@ -96,7 +92,6 @@ const FilterGruppe = ({ oppgavefilter, køvisning, readOnlyKoder }: FilterGruppe
 						oppgavefilter={item}
 						addGruppeOperation={addGruppeFilter(oppgavefilter._nodeId)}
 						køvisning={køvisning}
-						readOnlyKoder={readOnlyKoder}
 					/>
 				))}
 			</div>

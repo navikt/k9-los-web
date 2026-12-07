@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AppContext from 'app/AppContext';
 import {
@@ -41,31 +41,33 @@ beforeEach(() => {
 });
 
 describe('Personbeskyttelse', () => {
-	const personbeskyttelse: Oppgavefelt = {
+	const personbeskyttelse = (valg: [string, string][]): Oppgavefelt => ({
 		område: null,
 		kode: OppgavefilterKode.Personbeskyttelse,
 		visningsnavn: 'Personbeskyttelse',
-		synlighet: Synlighet.UnderStreken,
+		synlighet: Synlighet.OverStreken,
 		tolkes_som: TolkesSom.String,
 		listetype: false,
 		verdiforklaringerErUttømmende: true,
-		verdiforklaringer: [
-			['KODE6', 'Kode 6'],
-			['KODE7', 'Kode 7'],
-			['EGEN_ANSATT', 'Egen ansatt'],
-			['UTEN_KODE6', 'Alle'],
-		].map<Verdiforklaring>(([verdi, visningsnavn]) => ({
+		verdiforklaringer: valg.map<Verdiforklaring>(([verdi, visningsnavn]) => ({
 			verdi,
 			visningsnavn,
 			gruppering: undefined,
 			synlighet: Synlighet.OverStreken,
 			rekkefølge: undefined,
 		})),
-	};
-	const visKriterieskjema = (skjermet: boolean, filter: FeltverdiOppgavefilter) => {
+	});
+	const visKriterieskjema = (
+		skjermet: boolean,
+		filter: FeltverdiOppgavefilter,
+		valgFraBackend: [string, string][] = [
+			['KODE7', 'Kode 7'],
+			['EGEN_ANSATT', 'Egen ansatt'],
+		],
+	) => {
 		const oppgaveQuery = tilKlientQuery({ filtere: [filter], select: [], order: [] });
 		vi.mocked(useKo).mockReturnValue(queryResultat(lagKø({ skjermet, oppgaveQuery })));
-		visSkjema([personbeskyttelse]);
+		visSkjema([personbeskyttelse(valgFraBackend)]);
 	};
 
 	beforeEach(() => {
@@ -101,35 +103,31 @@ describe('Personbeskyttelse', () => {
 		);
 	});
 
-	it('låser Kode 6 i en skjermet kø og lar brukeren fjerne og legge til kriteriet på nytt', async () => {
+	it('lar brukeren legge til Kode 6 på nytt når det er eneste valg fra backend', async () => {
 		const user = userEvent.setup();
-		visKriterieskjema(true, {
+		const filter: FeltverdiOppgavefilter = {
 			type: 'feltverdi',
 			område: null,
 			kode: OppgavefilterKode.Personbeskyttelse,
 			operator: 'IN',
 			verdi: ['KODE6'],
-		});
+		};
+		visKriterieskjema(true, filter, [['KODE6', 'Kode 6']]);
 		await user.click(screen.getByRole('button', { name: 'Legge til, se og endre kriterier' }));
 
-		const verdiVelger = screen.getByRole('combobox', { name: /Skrivebeskyttet.*Personbeskyttelse/ });
-		const operator = screen.getByRole('combobox', { name: /Skrivebeskyttet.*Operator/ });
-		expect(verdiVelger).toHaveAttribute('readonly');
-		expect(screen.getByRole('paragraph', { name: 'Kode 6' })).toBeVisible();
-		await user.click(verdiVelger);
-		expect(verdiVelger).toHaveAttribute('aria-expanded', 'false');
-		await user.click(operator);
-		await user.keyboard('{ArrowDown}');
-		expect(operator).toHaveValue('IN');
-
 		await user.click(screen.getByRole('button', { name: 'Fjern kriteriet Personbeskyttelse' }));
-		expect(verdiVelger).not.toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Legg til nytt kriterie' }));
 		await user.click(screen.getByRole('combobox', { name: 'Velg kriterie:' }));
 		await user.click(screen.getByRole('option', { name: 'Personbeskyttelse' }));
 		await user.click(screen.getByRole('button', { name: 'Legg til' }));
-		expect(screen.getByRole('combobox', { name: /Skrivebeskyttet.*Personbeskyttelse/ })).toHaveAttribute('readonly');
-		expect(screen.getByRole('paragraph', { name: 'Kode 6' })).toBeVisible();
+		await user.click(screen.getByRole('combobox', { name: 'Personbeskyttelse' }));
+		const verdiliste = within(screen.getByRole('listbox'));
+		expect(verdiliste.getAllByRole('option')).toHaveLength(1);
+		await user.click(verdiliste.getByRole('option', { name: 'Kode 6', selected: false }));
+		await user.click(screen.getByRole('button', { name: 'Lagre' }));
+		expect(lagre).toHaveBeenCalledWith(
+			expect.objectContaining({ oppgaveQuery: { filtere: [filter], select: [], order: [] } }),
+		);
 	});
 
 	it('kan lagre en kø uten personbeskyttelse', async () => {

@@ -12,9 +12,7 @@ import {
 	TextField,
 	VStack,
 } from '@navikt/ds-react';
-import AppContext from 'app/AppContext';
 import { OppgavefilterKode, type OppgaveQuery } from 'filter/filterTsTypes';
-import { useFeltdefinisjonerForPersonbeskyttelse } from 'filter/useFeltdefinisjonerForPersonbeskyttelse';
 import {
 	useHentSaksbehandlereAvdelingsleder,
 	useKo,
@@ -108,7 +106,6 @@ const BehandlingsKoForm = ({ kø, alleSaksbehandlere, lukk, ekspandert, id }: Be
 	};
 	const grupper = [...new Set(formaterteSaksbehandlere.map((oppgavekode) => oppgavekode.group))].sort();
 	const saksbehandlere = formMethods.watch(fieldnames.SAKSBEHANDLER_IDS);
-	const overstyrteFeltdefinisjoner = useFeltdefinisjonerForPersonbeskyttelse(kø.skjermet);
 	return (
 		<div>
 			<div className="grid grid-cols-2 gap-16">
@@ -237,18 +234,15 @@ const BehandlingsKoForm = ({ kø, alleSaksbehandlere, lukk, ekspandert, id }: Be
 					aria-label="Kriterier for kø"
 				>
 					<Modal.Body className="flex flex-col">
-						<AppContext.Provider value={overstyrteFeltdefinisjoner}>
-							<KøKriterieEditor
-								initialQuery={formMethods.watch(fieldnames.OPPGAVE_QUERY)}
-								lagre={lagreIModal}
-								avbryt={() => setVisFilterModal(false)}
-								tittel="Kriterier for kø"
-								paakrevdeKoder={[OppgavefilterKode.Oppgavestatus]}
-								readOnlyKoder={kø.skjermet ? [OppgavefilterKode.Personbeskyttelse] : []}
-								visSortering
-								hovedknappTekst="Lagre"
-							/>
-						</AppContext.Provider>
+						<KøKriterieEditor
+							initialQuery={formMethods.watch(fieldnames.OPPGAVE_QUERY)}
+							lagre={lagreIModal}
+							avbryt={() => setVisFilterModal(false)}
+							tittel="Kriterier for kø"
+							paakrevdeKoder={[OppgavefilterKode.Oppgavestatus]}
+							visSortering
+							hovedknappTekst="Lagre"
+						/>
 					</Modal.Body>
 				</Modal>
 			)}
