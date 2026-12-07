@@ -61,11 +61,10 @@ const MultiSelectKriterie = ({ feltdefinisjon, oppgavefilter, error, readOnly }:
 			setValue('');
 			return;
 		}
-		const verdi = feltdefinisjon?.verdiforklaringer.find((v) => v.verdi === option)?.verdi;
 		if (isSelected) {
-			updateQuery([updateFilter(oppgavefilter._nodeId, { verdi: [...(oppgavefilter?.verdi || []), verdi] })]);
+			updateQuery([updateFilter(oppgavefilter._nodeId, { verdi: [...(verdier ?? []), option] })]);
 		} else {
-			updateQuery([updateFilter(oppgavefilter._nodeId, { verdi: verdier?.filter((o) => o !== verdi) })]);
+			updateQuery([updateFilter(oppgavefilter._nodeId, { verdi: verdier?.filter((verdi) => verdi !== option) })]);
 		}
 	};
 	return (

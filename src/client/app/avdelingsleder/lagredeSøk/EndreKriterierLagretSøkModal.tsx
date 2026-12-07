@@ -1,11 +1,16 @@
 import type { RenderModalProps } from 'sharedComponents/ModalButton';
-import { Heading, Modal } from '@navikt/ds-react';
-import { type LagretSøk, useEndreLagretSøk, useNyttLagretSøk } from 'api/queries/avdelingslederQueries';
+import { Alert, Heading, Loader, Modal } from '@navikt/ds-react';
+import {
+	type LagretSøk,
+	useEndreLagretSøk,
+	useHentLagredeSøkDefaultQuery,
+	useNyttLagretSøk,
+} from 'api/queries/avdelingslederQueries';
 import AppContext from 'app/AppContext';
-import { type FeltverdiOppgavefilter, OppgavefilterKode, type OppgaveQuery } from 'filter/filterTsTypes';
+import { OppgavefilterKode, type OppgaveQuery } from 'filter/filterTsTypes';
 import { KøKriterieEditorContent } from 'filter/KøKriterieEditor';
 import KøKriterieEditorProvider from 'filter/KøKriterieEditorProvider';
-import { useContext, useMemo } from 'react';
+import { useFeltdefinisjonerForPersonbeskyttelse } from 'filter/useFeltdefinisjonerForPersonbeskyttelse';
 
 type EndreKriterierProps = RenderModalProps & {
 	tittel: string;
@@ -27,32 +32,17 @@ export function EndreKriterierLagretSøkModal({
 	});
 
 	const query = lagretSøk?.query ?? initialQuery;
+	const { data: defaultQuery, isError } = useHentLagredeSøkDefaultQuery({ enabled: open && !initialQuery });
+	const standardQuery = initialQuery ?? defaultQuery;
 
-	// Backend vil lage default query med/uten kode6, og låser her valgene ihht. eksisterende query.
-	// Dette er ikke for å iverta sikkerhet. Antar at backend vil håndtere dette.
-	const kode6 =
-		query.filtere.find((filter) => {
-			if (filter.type !== 'feltverdi') return false;
-			const { kode, verdi } = filter as FeltverdiOppgavefilter;
-			return kode === OppgavefilterKode.Personbeskyttelse && verdi.includes('KODE6');
-		}) !== undefined;
-	const feltdefinisjoner = useContext(AppContext).felter;
-	const overstyrteFeltdefinisjoner = useMemo(
-		() => ({
-			felter: feltdefinisjoner.map((felt) => {
-				if (felt.kode === OppgavefilterKode.Personbeskyttelse) {
-					return {
-						...felt,
-						verdiforklaringer: kode6
-							? felt.verdiforklaringer.filter((v) => v.verdi === 'KODE6')
-							: felt.verdiforklaringer.filter((v) => v.verdi !== 'KODE6'),
-					};
-				}
-				return felt;
-			}),
-		}),
-		[feltdefinisjoner, kode6],
+	// Tilgangen følger standardfilteret fra backend, også når personbeskyttelse er fjernet fra det lagrede søket.
+	const harKode6Tilgang = standardQuery?.filtere.some(
+		(filter) =>
+			filter.type === 'feltverdi' &&
+			filter.kode === OppgavefilterKode.Personbeskyttelse &&
+			filter.verdi?.includes('KODE6'),
 	);
+	const overstyrteFeltdefinisjoner = useFeltdefinisjonerForPersonbeskyttelse(harKode6Tilgang);
 
 	return (
 		<Modal open={open} onClose={closeModal} aria-label={tittel} width={900} placement="top">
@@ -60,25 +50,33 @@ export function EndreKriterierLagretSøkModal({
 				<Heading size="medium">{tittel}</Heading>
 			</Modal.Header>
 			<Modal.Body className="p-2">
-				<AppContext.Provider value={overstyrteFeltdefinisjoner}>
-					<KøKriterieEditorProvider
-						initialQuery={query}
-						lagre={(oppgaveQuery) => {
-							if (lagretSøk) {
-								endreLagretSøk({ ...lagretSøk, query: oppgaveQuery });
-							} else {
-								nyttLagretSøk({ tittel: '', query: oppgaveQuery });
-							}
-						}}
-						avbryt={closeModal}
-						hovedknappTekst={lagretSøk ? 'Lagre' : 'Opprett'}
-					>
-						<KøKriterieEditorContent
-							paakrevdeKoder={[OppgavefilterKode.Oppgavestatus, OppgavefilterKode.Personbeskyttelse]}
-							readOnlyKoder={kode6 ? [OppgavefilterKode.Personbeskyttelse] : []}
-						/>
-					</KøKriterieEditorProvider>
-				</AppContext.Provider>
+				{!standardQuery &&
+					(isError ? (
+						<Alert variant="error">Kunne ikke hente standardkriteriene. Lukk vinduet og prøv igjen.</Alert>
+					) : (
+						<Loader title="Henter standardkriterier" />
+					))}
+				{standardQuery && (
+					<AppContext.Provider value={overstyrteFeltdefinisjoner}>
+						<KøKriterieEditorProvider
+							initialQuery={query}
+							lagre={(oppgaveQuery) => {
+								if (lagretSøk) {
+									endreLagretSøk({ ...lagretSøk, query: oppgaveQuery });
+								} else {
+									nyttLagretSøk({ tittel: '', query: oppgaveQuery });
+								}
+							}}
+							avbryt={closeModal}
+							hovedknappTekst={lagretSøk ? 'Lagre' : 'Opprett'}
+						>
+							<KøKriterieEditorContent
+								paakrevdeKoder={[OppgavefilterKode.Oppgavestatus]}
+								readOnlyKoder={harKode6Tilgang ? [OppgavefilterKode.Personbeskyttelse] : []}
+							/>
+						</KøKriterieEditorProvider>
+					</AppContext.Provider>
+				)}
 			</Modal.Body>
 		</Modal>
 	);

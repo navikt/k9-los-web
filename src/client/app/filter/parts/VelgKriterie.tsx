@@ -4,7 +4,7 @@ import { FilterContext } from 'filter/FilterContext';
 import type { IdentifiedFeltverdiOppgavefilter } from 'filter/filterFrontendTypes';
 import { type Oppgavefelt, type Oppgavefilter, Synlighet } from 'filter/filterTsTypes';
 import { type QueryFunction, removeFilter, updateFilter } from 'filter/queryUtils';
-import { COMBOBOX_SEPARATOR_VALUE, comboboxSeparatorStyle } from 'filter/utils';
+import { COMBOBOX_SEPARATOR_VALUE, comboboxSeparatorStyle, OPERATORS } from 'filter/utils';
 import { useContext, useMemo, useState } from 'react';
 
 type ComboboxOption = {
@@ -16,9 +16,10 @@ interface Props {
 	oppgavefilter: IdentifiedFeltverdiOppgavefilter;
 	addGruppeOperation: QueryFunction;
 	paakrevdeKoder: string[];
+	readOnlyKoder: string[];
 }
 
-const VelgKriterie = ({ oppgavefilter, addGruppeOperation, paakrevdeKoder = [] }: Props) => {
+const VelgKriterie = ({ oppgavefilter, addGruppeOperation, paakrevdeKoder = [], readOnlyKoder }: Props) => {
 	const { updateQuery, errors } = useContext(FilterContext);
 	const { felter } = useContext(AppContext);
 	const [valgtKriterie, setValgtKriterie] = useState<Oppgavefelt | '__gruppe'>();
@@ -31,8 +32,7 @@ const VelgKriterie = ({ oppgavefilter, addGruppeOperation, paakrevdeKoder = [] }
 			: errors.find((e) => e._nodeId === oppgavefilter._nodeId && e.felt === 'kode')?.message;
 
 	const kriterierSomKanVelges = useMemo(
-		() =>
-			paakrevdeKoder.length > 0 ? felter.filter((kriterie) => paakrevdeKoder.some((v) => v !== kriterie.kode)) : felter,
+		() => (paakrevdeKoder.length > 0 ? felter.filter((kriterie) => !paakrevdeKoder.includes(kriterie.kode)) : felter),
 		[felter, paakrevdeKoder],
 	);
 
@@ -77,9 +77,13 @@ const VelgKriterie = ({ oppgavefilter, addGruppeOperation, paakrevdeKoder = [] }
 			return;
 		}
 
-		const { område, kode } = kriterie;
+		const { område, kode, verdiforklaringer } = kriterie;
 
 		const updateData: Partial<Oppgavefilter> = { område, kode, verdi: undefined };
+		if (readOnlyKoder.includes(kode) && verdiforklaringer?.length === 1) {
+			updateData.operator = OPERATORS.IN;
+			updateData.verdi = [verdiforklaringer[0].verdi];
+		}
 		updateQuery([updateFilter(oppgavefilter._nodeId, updateData)]);
 	};
 

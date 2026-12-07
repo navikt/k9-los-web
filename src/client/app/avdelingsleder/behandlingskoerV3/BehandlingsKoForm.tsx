@@ -6,7 +6,8 @@ import AppContext from 'app/AppContext';
 import type { Saksbehandler } from 'avdelingsleder/bemanning/saksbehandlerTsType';
 import { OppgavefilterKode, type OppgaveQuery } from 'filter/filterTsTypes';
 import KøKriterieEditor from 'filter/KøKriterieEditor';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useFeltdefinisjonerForPersonbeskyttelse } from 'filter/useFeltdefinisjonerForPersonbeskyttelse';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { OppgavekøV3 } from 'types/OppgavekøV3Type';
 
@@ -102,21 +103,7 @@ const BehandlingsKoForm = ({ kø, alleSaksbehandlere, lukk, ekspandert, id }: Be
 	};
 	const grupper = [...new Set(formaterteSaksbehandlere.map((oppgavekode) => oppgavekode.group))].sort();
 	const saksbehandlere = formMethods.watch(fieldnames.SAKSBEHANDLER_IDS);
-	const feltdefinisjoner = useContext(AppContext).felter;
-	const overstyrteFeltdefinisjoner = useMemo(
-		() => ({
-			felter: feltdefinisjoner.map((felt) => {
-				if (felt.kode === OppgavefilterKode.Personbeskyttelse && !kø.skjermet) {
-					return {
-						...felt,
-						verdiforklaringer: felt.verdiforklaringer.filter((v) => v.verdi !== 'KODE6'),
-					};
-				}
-				return felt;
-			}),
-		}),
-		[feltdefinisjoner, kø.skjermet],
-	);
+	const overstyrteFeltdefinisjoner = useFeltdefinisjonerForPersonbeskyttelse(kø.skjermet);
 	return (
 		<div>
 			<div className="grid grid-cols-2 gap-16">
@@ -243,7 +230,7 @@ const BehandlingsKoForm = ({ kø, alleSaksbehandlere, lukk, ekspandert, id }: Be
 								lagre={lagreIModal}
 								avbryt={() => setVisFilterModal(false)}
 								tittel="Kriterier for kø"
-								paakrevdeKoder={[OppgavefilterKode.Oppgavestatus, OppgavefilterKode.Personbeskyttelse]}
+								paakrevdeKoder={[OppgavefilterKode.Oppgavestatus]}
 								readOnlyKoder={kø.skjermet ? [OppgavefilterKode.Personbeskyttelse] : []}
 								visSortering
 								hovedknappTekst="Lagre"

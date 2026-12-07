@@ -32,6 +32,7 @@ const OppgavefilterPanel = ({
 				oppgavefilter={oppgavefilter}
 				addGruppeOperation={addGruppeOperation}
 				paakrevdeKoder={paakrevdeKoder}
+				readOnlyKoder={readOnlyKoder}
 			/>
 		);
 	}
@@ -40,13 +41,13 @@ const OppgavefilterPanel = ({
 		return (
 			<Kriterie
 				oppgavefilter={oppgavefilter}
-				paakrevdeKoder={paakrevdeKoder}
+				kanSlettes={!contextReadOnly && !paakrevdeKoder?.includes(oppgavefilter.kode)}
 				readOnly={contextReadOnly || readOnlyKoder.includes(oppgavefilter.kode)}
 			/>
 		);
 	}
 	if (oppgavefilter.type === 'combine') {
-		return <FilterGruppe oppgavefilter={oppgavefilter} køvisning={køvisning} />;
+		return <FilterGruppe oppgavefilter={oppgavefilter} køvisning={køvisning} readOnlyKoder={readOnlyKoder} />;
 	}
 
 	return assertNever(oppgavefilter);
@@ -55,8 +56,9 @@ const OppgavefilterPanel = ({
 interface FilterGruppeProps {
 	oppgavefilter: IdentifiedCombineOppgavefilter;
 	køvisning: boolean;
+	readOnlyKoder: string[];
 }
-const FilterGruppe = ({ oppgavefilter, køvisning }: FilterGruppeProps) => {
+const FilterGruppe = ({ oppgavefilter, køvisning, readOnlyKoder }: FilterGruppeProps) => {
 	const { updateQuery, readOnly } = useContext(FilterContext);
 	const handleToggle = (value: string) => {
 		updateQuery([updateFilter(oppgavefilter._nodeId, { combineOperator: value })]);
@@ -94,6 +96,7 @@ const FilterGruppe = ({ oppgavefilter, køvisning }: FilterGruppeProps) => {
 						oppgavefilter={item}
 						addGruppeOperation={addGruppeFilter(oppgavefilter._nodeId)}
 						køvisning={køvisning}
+						readOnlyKoder={readOnlyKoder}
 					/>
 				))}
 			</div>

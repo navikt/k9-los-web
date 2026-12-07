@@ -14,11 +14,11 @@ import KriterieVerdi from './KriterieVerdi';
 
 interface Props {
 	oppgavefilter: IdentifiedFeltverdiOppgavefilter;
-	paakrevdeKoder: string[];
+	kanSlettes: boolean;
 	readOnly: boolean;
 }
 
-const Kriterie: React.FC<Props> = ({ oppgavefilter, paakrevdeKoder = [], readOnly = false }) => {
+const Kriterie: React.FC<Props> = ({ oppgavefilter, kanSlettes, readOnly = false }) => {
 	const testID = useMemo(() => uuid(), []);
 
 	const { updateQuery } = useContext(FilterContext);
@@ -27,7 +27,6 @@ const Kriterie: React.FC<Props> = ({ oppgavefilter, paakrevdeKoder = [], readOnl
 		(fd) => fd.område === oppgavefilter.område && fd.kode === oppgavefilter.kode,
 	);
 
-	const kriterieErPåkrevd = paakrevdeKoder.some((v) => v === feltdefinisjon?.kode);
 	return (
 		<div id={`feltpanel-${testID}`} className="rounded bg-ax-bg-accent-moderate p-4">
 			<div className="flex gap-4">
@@ -42,11 +41,12 @@ const Kriterie: React.FC<Props> = ({ oppgavefilter, paakrevdeKoder = [], readOnl
 						</div>
 					</div>
 				)}
-				{!readOnly && (
+				{kanSlettes && (
 					<div>
 						<Button
-							className={`ml-auto ${kriterieErPåkrevd ? 'invisible' : ''}`}
-							icon={<TrashIcon />}
+							className="ml-auto"
+							aria-label={`Fjern kriteriet ${feltdefinisjon?.visningsnavn ?? oppgavefilter.kode}`}
+							icon={<TrashIcon aria-hidden />}
 							size="small"
 							variant="tertiary"
 							onClick={() => updateQuery([removeFilter(oppgavefilter._nodeId)])}

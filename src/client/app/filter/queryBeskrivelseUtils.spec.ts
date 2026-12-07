@@ -157,7 +157,7 @@ describe('queryBeskrivelseUtils', () => {
 			});
 		});
 
-		it('should set sammenføyning prefiks to "ikke" for NOT_IN operator', () => {
+		it('should set sammenføyning prefiks to "Ikke" for NOT_IN operator', () => {
 			const query = opprettQuery([
 				{
 					type: 'feltverdi',
@@ -170,7 +170,7 @@ describe('queryBeskrivelseUtils', () => {
 
 			const result = utledFilterBeskrivelse(query, felter);
 
-			expect(result[0].sammenføyning).toEqual({ prefiks: 'ikke ', separator: ', ' });
+			expect(result[0].sammenføyning).toEqual({ prefiks: 'Ikke ', separator: ', ' });
 			expect(result[0].verdier).toEqual(['Kode 7', 'Egen ansatt']);
 		});
 
