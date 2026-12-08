@@ -14,7 +14,6 @@ interface OppgavefilterPanelProps {
 	addGruppeOperation?: QueryFunction;
 	køvisning?: boolean;
 	paakrevdeKoder?: string[];
-	readOnlyKoder?: string[];
 }
 
 const OppgavefilterPanel = ({
@@ -22,9 +21,8 @@ const OppgavefilterPanel = ({
 	addGruppeOperation,
 	køvisning,
 	paakrevdeKoder,
-	readOnlyKoder = [],
 }: OppgavefilterPanelProps) => {
-	const { readOnly: contextReadOnly } = useContext(FilterContext);
+	const { readOnly } = useContext(FilterContext);
 
 	if (oppgavefilter.type === 'feltverdi' && oppgavefilter.kode === null) {
 		return (
@@ -40,8 +38,8 @@ const OppgavefilterPanel = ({
 		return (
 			<Kriterie
 				oppgavefilter={oppgavefilter}
-				paakrevdeKoder={paakrevdeKoder}
-				readOnly={contextReadOnly || readOnlyKoder.includes(oppgavefilter.kode)}
+				kanSlettes={!readOnly && !paakrevdeKoder?.includes(oppgavefilter.kode)}
+				readOnly={readOnly}
 			/>
 		);
 	}

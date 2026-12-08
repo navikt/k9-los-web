@@ -97,7 +97,7 @@ function bestemSammenføyning(tolkesSom: TolkesSom | undefined, operator: string
 		return { separator: ' og ' };
 	}
 	if (operator === OPERATORS.NOT_EQUALS || operator === OPERATORS.NOT_IN) {
-		return { prefiks: 'ikke ', separator: ', ' };
+		return { prefiks: 'Ikke ', separator: ', ' };
 	}
 	if (operator === OPERATORS.LESS_THAN_OR_EQUALS && tolkesSom === TolkesSom.Timestamp) {
 		return { prefiks: 't.o.m. ' };

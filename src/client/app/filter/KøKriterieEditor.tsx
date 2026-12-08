@@ -7,13 +7,7 @@ import type { OppgaveQuery } from './filterTsTypes';
 import OppgavefilterPanel from './parts/OppgavefilterPanel';
 import { addFeltverdiFilter, addGruppeFilter } from './queryUtils';
 
-export const KøKriterieEditorContent = ({
-	paakrevdeKoder,
-	readOnlyKoder,
-}: {
-	paakrevdeKoder?: string[];
-	readOnlyKoder?: string[];
-}) => {
+export const KøKriterieEditorContent = ({ paakrevdeKoder }: { paakrevdeKoder?: string[] }) => {
 	const { oppgaveQuery, updateQuery } = useContext(FilterContext);
 
 	return (
@@ -26,7 +20,6 @@ export const KøKriterieEditorContent = ({
 						oppgavefilter={item}
 						addGruppeOperation={addGruppeFilter(oppgaveQuery._nodeId)}
 						paakrevdeKoder={paakrevdeKoder}
-						readOnlyKoder={readOnlyKoder}
 					/>
 				))}
 			</div>
@@ -51,7 +44,6 @@ interface OwnProps {
 	initialQuery?: OppgaveQuery;
 	tittel: string;
 	paakrevdeKoder?: string[];
-	readOnlyKoder?: string[];
 	visSortering?: boolean;
 	hovedknappTekst: string;
 }
@@ -62,7 +54,6 @@ const KøKriterieEditor = ({
 	avbryt,
 	tittel,
 	paakrevdeKoder,
-	readOnlyKoder,
 	visSortering,
 	hovedknappTekst,
 }: OwnProps) => {
@@ -77,7 +68,7 @@ const KøKriterieEditor = ({
 			<Heading size="small" spacing className="mt-3">
 				{tittel}
 			</Heading>
-			<KøKriterieEditorContent paakrevdeKoder={paakrevdeKoder} readOnlyKoder={readOnlyKoder} />
+			<KøKriterieEditorContent paakrevdeKoder={paakrevdeKoder} />
 		</KøKriterieEditorProvider>
 	);
 };

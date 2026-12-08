@@ -3,7 +3,6 @@ import {
 	CheckboxGroup,
 	DatePicker,
 	HStack,
-	Select,
 	TextField,
 	useDatepicker,
 	useRangeDatepicker,
@@ -20,7 +19,6 @@ import {
 	mapBooleanToStringArray,
 	mapStringToBooleanArray,
 	OPERATORS,
-	sorterVerdiforklaringer,
 } from 'filter/utils';
 import type React from 'react';
 import { useContext } from 'react';
@@ -129,32 +127,6 @@ const KriterieVerdi = ({
 				skjulValgteVerdierUnderDropdown
 				readOnly={readOnly}
 			/>
-		);
-	}
-
-	if (feltdefinisjon?.kode === OppgavefilterKode.Personbeskyttelse) {
-		return (
-			<Select
-				label="Personbeskyttelse"
-				hideLabel
-				size="small"
-				value={oppgavefilter.verdi[0]}
-				onChange={(e) =>
-					updateQuery([
-						updateFilter(oppgavefilter._nodeId, {
-							verdi: [e.target.value],
-						}),
-					])
-				}
-				error={errorMessage}
-				readOnly={readOnly}
-			>
-				{sorterVerdiforklaringer(feltdefinisjon.verdiforklaringer).map((verdiforklaring) => (
-					<option key={verdiforklaring.visningsnavn} value={verdiforklaring.verdi}>
-						{verdiforklaring.visningsnavn}
-					</option>
-				))}
-			</Select>
 		);
 	}
 

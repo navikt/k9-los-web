@@ -2,7 +2,7 @@ import { BodyLong, Button, Label, UNSAFE_Combobox } from '@navikt/ds-react';
 import AppContext from 'app/AppContext';
 import { FilterContext } from 'filter/FilterContext';
 import type { IdentifiedFeltverdiOppgavefilter } from 'filter/filterFrontendTypes';
-import { type Oppgavefelt, type Oppgavefilter, Synlighet } from 'filter/filterTsTypes';
+import { type Oppgavefelt, Synlighet } from 'filter/filterTsTypes';
 import { type QueryFunction, removeFilter, updateFilter } from 'filter/queryUtils';
 import { COMBOBOX_SEPARATOR_VALUE, comboboxSeparatorStyle } from 'filter/utils';
 import { useContext, useMemo, useState } from 'react';
@@ -31,8 +31,7 @@ const VelgKriterie = ({ oppgavefilter, addGruppeOperation, paakrevdeKoder = [] }
 			: errors.find((e) => e._nodeId === oppgavefilter._nodeId && e.felt === 'kode')?.message;
 
 	const kriterierSomKanVelges = useMemo(
-		() =>
-			paakrevdeKoder.length > 0 ? felter.filter((kriterie) => paakrevdeKoder.some((v) => v !== kriterie.kode)) : felter,
+		() => (paakrevdeKoder.length > 0 ? felter.filter((kriterie) => !paakrevdeKoder.includes(kriterie.kode)) : felter),
 		[felter, paakrevdeKoder],
 	);
 
@@ -78,9 +77,7 @@ const VelgKriterie = ({ oppgavefilter, addGruppeOperation, paakrevdeKoder = [] }
 		}
 
 		const { område, kode } = kriterie;
-
-		const updateData: Partial<Oppgavefilter> = { område, kode, verdi: undefined };
-		updateQuery([updateFilter(oppgavefilter._nodeId, updateData)]);
+		updateQuery([updateFilter(oppgavefilter._nodeId, { område, kode, verdi: undefined })]);
 	};
 
 	return (

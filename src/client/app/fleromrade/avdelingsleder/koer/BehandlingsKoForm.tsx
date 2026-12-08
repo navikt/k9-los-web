@@ -12,7 +12,6 @@ import {
 	TextField,
 	VStack,
 } from '@navikt/ds-react';
-import AppContext from 'app/AppContext';
 import { OppgavefilterKode, type OppgaveQuery } from 'filter/filterTsTypes';
 import {
 	useHentSaksbehandlereAvdelingsleder,
@@ -22,7 +21,7 @@ import {
 import type { Saksbehandler } from 'fleromrade/avdelingsleder/saksbehandlere/saksbehandlerTsType';
 import KøKriterieEditor from 'fleromrade/filter/KøKriterieEditor';
 import { saksbehandlerEnhet } from 'fleromrade/saksbehandler/oppgave/saksbehandlerEnhet';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { OppgavekøV3 } from 'types/OppgavekøV3Type';
 
@@ -107,21 +106,6 @@ const BehandlingsKoForm = ({ kø, alleSaksbehandlere, lukk, ekspandert, id }: Be
 	};
 	const grupper = [...new Set(formaterteSaksbehandlere.map((oppgavekode) => oppgavekode.group))].sort();
 	const saksbehandlere = formMethods.watch(fieldnames.SAKSBEHANDLER_IDS);
-	const feltdefinisjoner = useContext(AppContext).felter;
-	const overstyrteFeltdefinisjoner = useMemo(
-		() => ({
-			felter: feltdefinisjoner.map((felt) => {
-				if (felt.kode === OppgavefilterKode.Personbeskyttelse && !kø.skjermet) {
-					return {
-						...felt,
-						verdiforklaringer: felt.verdiforklaringer.filter((v) => v.verdi !== 'KODE6'),
-					};
-				}
-				return felt;
-			}),
-		}),
-		[feltdefinisjoner, kø.skjermet],
-	);
 	return (
 		<div>
 			<div className="grid grid-cols-2 gap-16">
@@ -250,18 +234,15 @@ const BehandlingsKoForm = ({ kø, alleSaksbehandlere, lukk, ekspandert, id }: Be
 					aria-label="Kriterier for kø"
 				>
 					<Modal.Body className="flex flex-col">
-						<AppContext.Provider value={overstyrteFeltdefinisjoner}>
-							<KøKriterieEditor
-								initialQuery={formMethods.watch(fieldnames.OPPGAVE_QUERY)}
-								lagre={lagreIModal}
-								avbryt={() => setVisFilterModal(false)}
-								tittel="Kriterier for kø"
-								paakrevdeKoder={[OppgavefilterKode.Oppgavestatus, OppgavefilterKode.Personbeskyttelse]}
-								readOnlyKoder={kø.skjermet ? [OppgavefilterKode.Personbeskyttelse] : []}
-								visSortering
-								hovedknappTekst="Lagre"
-							/>
-						</AppContext.Provider>
+						<KøKriterieEditor
+							initialQuery={formMethods.watch(fieldnames.OPPGAVE_QUERY)}
+							lagre={lagreIModal}
+							avbryt={() => setVisFilterModal(false)}
+							tittel="Kriterier for kø"
+							paakrevdeKoder={[OppgavefilterKode.Oppgavestatus]}
+							visSortering
+							hovedknappTekst="Lagre"
+						/>
 					</Modal.Body>
 				</Modal>
 			)}
