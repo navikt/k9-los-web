@@ -172,9 +172,9 @@ const KøPanel = () => {
 							)}
 						</VStack>
 					</Box>
-					<ReserverteOppgaver />
 				</>
 			)}
+			<ReserverteOppgaver />
 			<Modal
 				open={melding === 'ingen-oppgaver'}
 				onClose={() => setMelding(undefined)}

@@ -28,7 +28,7 @@ import {
 	stubNavigering,
 } from 'fleromrade/testUtils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { innloggetBruker, lagKø, lagOppgaveSammendrag } from '../testdata';
+import { innloggetBruker, lagKø, lagOppgaveSammendrag, lagReservasjonMedOppgaver } from '../testdata';
 import KøPanel from './KøPanel';
 
 vi.mock('api/generated/los');
@@ -113,12 +113,17 @@ describe('KøPanel', () => {
 		expect(nesteOppgaver).toHaveAttribute('aria-expanded', 'true');
 	});
 
-	it('forteller når brukeren ikke har noen køer', () => {
+	it('viser reserverte oppgaver også når brukeren ikke har noen køer', () => {
 		medKøer([]);
+		vi.mocked(useHentReserverteOppgaver).mockReturnValue(
+			queryResultat([lagReservasjonMedOppgaver({}, [lagOppgaveSammendrag({ saksnummer: 'ABC12' })])]),
+		);
 
 		renderMedOmråde(<KøPanel />);
 
 		expect(screen.getByText('Fant ingen oppgavekøer for deg.')).toBeInTheDocument();
+		const rad = screen.getByRole('row', { name: /ABC12/ });
+		expect(within(rad).getByRole('button', { name: 'Handlinger på reservasjonen' })).toBeVisible();
 	});
 
 	it('plukker neste oppgave og åpner den i fagsystemet', async () => {
