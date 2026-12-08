@@ -9,9 +9,7 @@ test('kan opprette kø, lagre kriterier og slette køen', async ({ page, request
 	await page.getByRole('button', { name: 'Legg til ny oppgavekø' }).click();
 	await page.getByLabel('Kønavn', { exact: true }).fill(tittel);
 	const opprettet = page.waitForResponse(
-		(response) =>
-			new URL(response.url()).pathname === '/api/k9-los-api/ny-oppgavestyring/ko/opprett' &&
-			response.request().method() === 'POST',
+		(response) => new URL(response.url()).pathname === `${køApi}/opprett` && response.request().method() === 'POST',
 	);
 	await page.getByRole('button', { name: 'Opprett kø', exact: true }).click();
 	const response = await opprettet;

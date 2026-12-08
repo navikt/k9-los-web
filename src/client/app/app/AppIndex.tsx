@@ -2,6 +2,7 @@ import { ApmErrorBoundary } from '@nais/apm/react';
 import { ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
 import { Alert, Button, Modal } from '@navikt/ds-react';
 import OmrådeApp from 'fleromrade/OmrådeApp';
+import { k9LegacySti } from 'fleromrade/områder';
 import { type FunctionComponent, useState } from 'react';
 import { useIdleTimer } from 'react-idle-timer';
 import '../../styles/global.css';
@@ -47,9 +48,9 @@ const AppIndex: FunctionComponent = () => {
 		>
 			<OmrådeResolver
 				fleromrade={<OmrådeApp />}
-				k9={(kanBytteOmråde) => (
+				k9Legacy={(kanBytteOmråde) => (
 					<InnloggetSaksbehandlerResolver>
-						<HeaderWithErrorPanel basissti="/k9" kanBytteOmråde={kanBytteOmråde} />
+						<HeaderWithErrorPanel basissti={k9LegacySti} kanBytteOmråde={kanBytteOmråde} />
 						{sessionHarUtlopt && (
 							<Modal
 								className="min-w-[500px]"
@@ -73,7 +74,7 @@ const AppIndex: FunctionComponent = () => {
 								</Alert>
 							}
 						>
-							<Home basissti="/k9" />
+							<Home basissti={k9LegacySti} />
 						</ApmErrorBoundary>
 					</InnloggetSaksbehandlerResolver>
 				)}

@@ -9,7 +9,7 @@ describe('KunK9Legacy', () => {
 			<KunK9Legacy>
 				<div>Legacy</div>
 			</KunK9Legacy>,
-			{ område: 'K9', sti: '/k9-ny' },
+			{ område: 'K9', sti: '/k9' },
 		);
 
 		expect(screen.getByText('Legacy')).toBeInTheDocument();

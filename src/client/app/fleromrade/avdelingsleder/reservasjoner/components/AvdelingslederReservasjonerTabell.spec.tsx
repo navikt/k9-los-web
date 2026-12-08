@@ -20,7 +20,7 @@ describe('AvdelingslederReservasjonerTabell', () => {
 		).toBeInTheDocument();
 		unmount();
 
-		renderMedOmråde(<AvdelingslederReservasjonerTabell />, { sti: '/k9-ny', område: 'K9' });
+		renderMedOmråde(<AvdelingslederReservasjonerTabell />, { sti: '/k9', område: 'K9' });
 		expect(
 			screen.getByRole('searchbox', {
 				name: 'Søk på reservasjon',

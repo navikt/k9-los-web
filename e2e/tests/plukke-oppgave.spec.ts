@@ -13,7 +13,7 @@ test('kan plukke sin egen testoppgave fra en avgrenset kø', async ({ page, requ
 	expect(new URL(mål).pathname).toContain(`/fagsak/${oppgave.saksnummer}/`);
 
 	// Siste oppgaver er utenfor testens formål og kan ellers skyve ut utviklerens historikk for Sara.
-	await page.route('**/api/k9-los-api/ny-oppgavestyring/siste-oppgaver', (route) =>
+	await page.route('**/api/k9-los-api/fleromrade/k9/saksbehandler/siste-oppgaver', (route) =>
 		route.request().method() === 'POST' ? route.fulfill({ status: 200, json: null }) : route.continue(),
 	);
 	// Reserveringen bruker ekte backend. Navigasjonsmålet verifiseres uten å starte k9-sak-web.

@@ -55,7 +55,7 @@ describe('Søkeboks', () => {
 		expect(screen.getByRole('searchbox', { name: 'Søk på saksnummer eller fødselsnummer' })).toBeInTheDocument();
 		unmount();
 
-		renderMedOmråde(<Søkeboks />, { sti: '/k9-ny', område: 'K9' });
+		renderMedOmråde(<Søkeboks />, { sti: '/k9', område: 'K9' });
 		expect(
 			screen.getByRole('searchbox', { name: 'Søk på saksnummer, fødselsnummer eller journalpost-id' }),
 		).toBeInTheDocument();

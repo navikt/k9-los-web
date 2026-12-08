@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useInnloggetBrukersOmråder } from 'fleromrade/api/områdeQueries';
 import { useOmråde } from 'fleromrade/OmrådeContext';
+import { områdenavn } from 'fleromrade/områder';
 import { Link, MemoryRouter, useLocation, useNavigationType } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import OmrådeResolver from './OmrådeResolver';
@@ -20,15 +21,20 @@ const Sti = () => {
 };
 
 const FlerområdeApp = () => {
-	const { område, basissti } = useOmråde();
-	return <div>{`App for ${område} på ${basissti}`}</div>;
+	const { område, basissti, kanBytteOmråde } = useOmråde();
+	return (
+		<>
+			<div>{`App for ${område} på ${basissti}`}</div>
+			{kanBytteOmråde && <Link to="/velg-omrade">Bytt område</Link>}
+		</>
+	);
 };
 
 const renderResolver = (sti: string) =>
 	render(
 		<MemoryRouter initialEntries={[sti]}>
 			<OmrådeResolver
-				k9={(kanBytteOmråde) => <div>{`Legacy K9${kanBytteOmråde ? ' med områdebytte' : ''}`}</div>}
+				k9Legacy={(kanBytteOmråde) => <div>{`Legacy K9${kanBytteOmråde ? ' med områdebytte' : ''}`}</div>}
 				fleromrade={<FlerområdeApp />}
 			/>
 			<Sti />
@@ -41,6 +47,7 @@ const medOmråder = (områder: string[]) =>
 describe('OmrådeResolver', () => {
 	afterEach(() => {
 		document.title = '';
+		vi.unstubAllGlobals();
 	});
 
 	it.each([
@@ -51,7 +58,7 @@ describe('OmrådeResolver', () => {
 		['/avp/finnes-ikke', 'Aktivitetspenger'],
 		['/avpannet', 'K9 LOS'],
 		['/k9', 'K9 LOS'],
-		['/k9-ny', 'K9 LOS'],
+		['/k9-legacy', 'K9 LOS'],
 		['/velg-omrade', 'K9 LOS'],
 	])('viser tittelen for %s som %s', (sti, tittel) => {
 		medOmråder(['K9', 'AKTIVITETSPENGER']);
@@ -65,9 +72,8 @@ describe('OmrådeResolver', () => {
 		medOmråder(['K9', 'AKTIVITETSPENGER']);
 		render(
 			<MemoryRouter initialEntries={['/velg-omrade']}>
-				<OmrådeResolver k9={() => <div>Legacy K9</div>} fleromrade={<FlerområdeApp />} />
+				<OmrådeResolver k9Legacy={() => <div>Legacy K9</div>} fleromrade={<FlerområdeApp />} />
 				<Link to="/avp/admin">AVP admin</Link>
-				<Link to="/velg-omrade">Bytt område</Link>
 			</MemoryRouter>,
 		);
 
@@ -87,14 +93,18 @@ describe('OmrådeResolver', () => {
 		expect(document.title).toBe('Aktivitetspenger');
 	});
 
-	it('viser K9-velgeren når K9 har både legacy og ny app', () => {
-		medOmråder(['K9']);
-		renderResolver('/');
+	it.each(['localhost', 'k9-los-web.intern.dev.nav.no'])(
+		'viser begge K9-variantene i områdevelgeren på %s',
+		(hostname) => {
+			vi.stubGlobal('location', { ...window.location, hostname });
+			medOmråder(['K9']);
+			renderResolver('/');
 
-		expect(screen.getByRole('button', { name: /legacy/ })).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: /ny/ })).toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: 'Aktivitetspenger' })).not.toBeInTheDocument();
-	});
+			expect(screen.getByRole('button', { name: /legacy/ })).toBeInTheDocument();
+			expect(screen.getByRole('button', { name: /ny/ })).toBeInTheDocument();
+			expect(screen.queryByRole('button', { name: 'Aktivitetspenger' })).not.toBeInTheDocument();
+		},
+	);
 
 	it('viser tre valg for bruker med begge områder', () => {
 		medOmråder(['K9', 'AKTIVITETSPENGER']);
@@ -180,31 +190,72 @@ describe('OmrådeResolver', () => {
 		renderResolver('/velg-omrade?sok=brabra');
 
 		await user.click(screen.getByRole('button', { name: /legacy/ }));
-		expect(screen.getByTestId('sti')).toHaveTextContent(/^\/k9\?sok=brabra$/);
+		expect(screen.getByTestId('sti')).toHaveTextContent(/^\/k9-legacy\?sok=brabra$/);
 	});
 
-	it('rendrer legacy K9 på /k9 med områdebytte', () => {
+	it('rendrer legacy K9 på /k9-legacy med områdebytte', () => {
 		medOmråder(['K9']);
-		renderResolver('/k9');
+		renderResolver('/k9-legacy');
 
 		expect(screen.getByText('Legacy K9 med områdebytte')).toBeInTheDocument();
 	});
 
-	it('rendrer ny K9 på /k9-ny', () => {
+	it('rendrer flerområdevarianten på /k9 med områdebytte lokalt', () => {
 		medOmråder(['K9']);
-		renderResolver('/k9-ny/avdelingsleder');
+		renderResolver('/k9/avdelingsleder');
 
-		expect(screen.getByText('App for K9 på /k9-ny')).toBeInTheDocument();
+		expect(screen.getByText('App for K9 på /k9')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Bytt område' })).toBeInTheDocument();
 	});
 
-	it('navigerer til valgt app', async () => {
+	it('navigerer til flerområdevarianten når brukeren velger ny K9', async () => {
 		const user = userEvent.setup();
 		medOmråder(['K9', 'AKTIVITETSPENGER']);
 		renderResolver('/velg-omrade');
 
-		await user.click(screen.getByRole('button', { name: /legacy/ }));
+		await user.click(screen.getByRole('button', { name: /\(ny\)/ }));
 		expect(screen.getByTestId('sti')).toHaveTextContent(/^\/k9$/);
-		expect(screen.getByText('Legacy K9 med områdebytte')).toBeInTheDocument();
+		expect(screen.getByText('App for K9 på /k9')).toBeInTheDocument();
+	});
+
+	it.each(['k9-los-web.intern.nav.no', 'k9-los-web'])(
+		'sender K9-brukeren direkte til flerområdevarianten på %s',
+		(hostname) => {
+			vi.stubGlobal('location', { ...window.location, hostname });
+			medOmråder(['K9']);
+			renderResolver('/?sok=brabra');
+
+			expect(screen.getByTestId('sti').textContent).toBe('/k9?sok=brabra');
+			expect(screen.getByText('App for K9 på /k9')).toBeInTheDocument();
+			expect(screen.queryByRole('link', { name: 'Bytt område' })).not.toBeInTheDocument();
+		},
+	);
+
+	it('sender K9-brukeren fra områdevelgeren til /k9 i prod', () => {
+		vi.stubGlobal('location', { ...window.location, hostname: 'k9-los-web.intern.nav.no' });
+		medOmråder(['K9']);
+		renderResolver('/velg-omrade');
+
+		expect(screen.getByTestId('sti').textContent).toBe('/k9');
+	});
+
+	it('viser bare ett K9-valg for brukere med begge områder i prod', () => {
+		vi.stubGlobal('location', { ...window.location, hostname: 'k9-los-web.intern.nav.no' });
+		medOmråder(['K9', 'AKTIVITETSPENGER']);
+		renderResolver('/');
+
+		expect(screen.getAllByRole('button')).toHaveLength(2);
+		expect(screen.getByRole('button', { name: områdenavn.K9 })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Aktivitetspenger' })).toBeInTheDocument();
+	});
+
+	it('viser ikke legacy ved direkte oppslag på /k9-legacy i prod', () => {
+		vi.stubGlobal('location', { ...window.location, hostname: 'k9-los-web.intern.nav.no' });
+		medOmråder(['K9']);
+		renderResolver('/k9-legacy');
+
+		expect(screen.getByText('Du har ikke tilgang til systemet')).toBeInTheDocument();
+		expect(screen.queryByText(/^Legacy K9/)).not.toBeInTheDocument();
 	});
 
 	it('viser samme tilgangsmelding for tom områdeliste og utilgjengelig sti', () => {

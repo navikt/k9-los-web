@@ -7,15 +7,12 @@ function oppgaverad(page: Page, saksnummer: string) {
 }
 
 async function åpneHandlinger(page: Page, saksnummer: string) {
-	await oppgaverad(page, saksnummer)
-		.getByRole('button')
-		.filter({ has: page.getByRole('img', { name: 'Handlinger på oppgave', exact: true }) })
-		.click();
+	await oppgaverad(page, saksnummer).getByRole('button', { name: 'Handlinger på reservasjonen', exact: true }).click();
 }
 
 async function åpneAvdelingsledersReservasjoner(page: Page) {
 	await page.goto('/k9/avdelingsleder');
-	await page.getByRole('link', { name: 'Reservasjoner', exact: true }).click();
+	await page.getByRole('tab', { name: 'Reservasjoner', exact: true }).click();
 }
 
 test('kan legge en reservert oppgave tilbake i felles kø', async ({ page, request, reservertOppgave }) => {
@@ -24,14 +21,13 @@ test('kan legge en reservert oppgave tilbake i felles kø', async ({ page, reque
 	await expect(rad).toBeVisible();
 	await åpneHandlinger(page, reservertOppgave.saksnummer);
 	await page.getByRole('menuitem', { name: /Legg oppgave tilbake i felles kø/ }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'OK', exact: true }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Opphev reservasjon', exact: true }).click();
 	await expect(rad).toHaveCount(0);
 
 	// Ny innlasting og API-oppslag bekrefter at backend har lagret endringen.
 	const reserverteEtterInnlasting = page.waitForResponse(
 		(response) =>
-			new URL(response.url()).pathname === '/api/k9-los-api/saksbehandler/oppgaver/reserverte' &&
-			response.request().method() === 'GET',
+			new URL(response.url()).pathname === `${reservasjonsApi}/reserverte` && response.request().method() === 'GET',
 	);
 	await page.reload();
 	expect((await reserverteEtterInnlasting).status()).toBe(200);
@@ -71,10 +67,10 @@ test('kan flytte reservasjon til en annen saksbehandler', async ({ page, request
 	await åpneHandlinger(page, reservertOppgave.saksnummer);
 	await page.getByRole('menuitem', { name: 'Endre og/eller flytte reservasjon' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Endre reservasjon', exact: true });
-	await dialog.getByRole('combobox', { name: 'Velg saksbehandler', exact: true }).fill('Lars');
+	await dialog.getByRole('combobox', { name: 'Saksbehandler', exact: true }).fill('Lars');
 	await page.getByRole('option', { name: 'Saksbehandler Lars', exact: true }).click();
-	await dialog.getByLabel('Velg dato som reservasjonen avsluttes', { exact: true }).fill(nyDato.format('DD.MM.YYYY'));
-	await dialog.getByLabel('Begrunn endring av reservasjon', { exact: true }).fill(begrunnelse);
+	await dialog.getByLabel('Reservert til og med', { exact: true }).fill(nyDato.format('DD.MM.YYYY'));
+	await dialog.getByLabel('Begrunnelse', { exact: true }).fill(begrunnelse);
 	await dialog.getByRole('button', { name: 'Lagre', exact: true }).click();
 	await expect(dialog).not.toBeVisible();
 
