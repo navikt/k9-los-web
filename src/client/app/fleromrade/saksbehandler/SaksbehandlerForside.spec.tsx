@@ -58,7 +58,7 @@ describe('SaksbehandlerForside', () => {
 		expect(useHentSaksbehandlerNøkkeltall).toHaveBeenCalledWith('akt', { gruppe: 'ALLE' }, expect.anything());
 		unmount();
 
-		renderMedOmråde(<SaksbehandlerForside />, { sti: '/k9-ny', område: 'K9' });
+		renderMedOmråde(<SaksbehandlerForside />, { sti: '/k9', område: 'K9' });
 		expect(useHentSaksbehandlerNøkkeltall).toHaveBeenCalledWith('k9', { gruppe: 'ALLE' }, expect.anything());
 	});
 

@@ -70,7 +70,7 @@ describe('AvdelingslederPanel', () => {
 		const user = userEvent.setup();
 		medFelter();
 
-		renderMedOmråde(<AvdelingslederPanel />, { sti: '/k9-ny/avdelingsleder', område: 'K9' });
+		renderMedOmråde(<AvdelingslederPanel />, { sti: '/k9/avdelingsleder', område: 'K9' });
 
 		expect(useHentStatusfordeling).toHaveBeenCalledWith('k9', expect.anything());
 		expect(screen.getAllByRole('tab').map((fane) => fane.textContent)).toEqual([

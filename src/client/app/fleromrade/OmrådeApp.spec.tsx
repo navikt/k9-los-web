@@ -137,15 +137,15 @@ describe('OmrådeApp', () => {
 		expect(screen.queryByRole('button', { name: 'Bytt område' })).not.toBeInTheDocument();
 	});
 
-	it('fungerer for K9 på ny API under /k9-ny', async () => {
+	it('fungerer for K9 på ny API under /k9', async () => {
 		const user = userEvent.setup();
 		medBruker({ basis: true, oppgavestyring: true }, ['K9']);
 
-		renderApp('/k9-ny', 'K9');
+		renderApp('/k9', 'K9');
 
 		expect(screen.getByRole('link', { name: 'Pleiepenger, omsorgspenger og opplæringspenger' })).toHaveAttribute(
 			'href',
-			'/k9-ny',
+			'/k9',
 		);
 		expect(screen.getByRole('heading', { name: 'Saksbehandlerforside' })).toBeInTheDocument();
 		expect(screen.getByText('Endringslogg')).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe('OmrådeApp', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Avdelingslederpanel' }));
 
-		expect(screen.getByTestId('aktiv-sti')).toHaveTextContent('/k9-ny/avdelingsleder');
+		expect(screen.getByTestId('aktiv-sti')).toHaveTextContent('/k9/avdelingsleder');
 	});
 
 	it('viser en side for ukjente stier med lenke til områdets forside', () => {

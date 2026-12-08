@@ -1,27 +1,19 @@
 import { BodyShort, Box, Button, Heading, LocalAlert, VStack } from '@navikt/ds-react';
 import { useInnloggetBrukersOmråder } from 'fleromrade/api/områdeQueries';
 import { OmrådeProvider } from 'fleromrade/OmrådeContext';
-import { basisstiForOmråde, områdenavn } from 'fleromrade/områder';
+import { basisstiForOmråde, k9LegacySti, områdenavn } from 'fleromrade/områder';
 import { type FunctionComponent, type ReactElement, useEffect } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 
 interface OwnProps {
 	/** K9 på legacy-API. */
-	k9: (kanBytteOmråde: boolean) => ReactElement;
+	k9Legacy: (kanBytteOmråde: boolean) => ReactElement;
 	/** Skallet for områder på ny API. Rendres med området i konteksten. */
 	fleromrade: ReactElement;
 }
 
 type Appvalg = 'K9_LEGACY' | 'K9_NY' | 'AKTIVITETSPENGER';
 
-const erProd = window.location.hostname.includes('intern.nav.no');
-// Verdikjeden kjører mot docker-tjenestenavnet og skal oppføre seg som prod.
-const erVerdikjede = window.location.hostname === 'k9-los-web';
-
-// Enkle, midlertidige funksjonsbrytere. Endre verdien lokalt for å teste kombinasjonene.
-const visLegacyOgNyK9 = !erProd && !erVerdikjede;
-
-const k9LegacySti = '/k9';
 const k9NySti = basisstiForOmråde.K9;
 const aktivitetspengerSti = basisstiForOmråde.AKTIVITETSPENGER;
 const gammelAktivitetspengerSti = '/akt';
@@ -54,7 +46,7 @@ const stiForValg: Record<Appvalg, string> = {
 	AKTIVITETSPENGER: aktivitetspengerSti,
 };
 
-const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9, fleromrade }) => {
+const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) => {
 	const { data: områder, isPending, isError, refetch } = useInnloggetBrukersOmråder();
 	const { pathname, search, hash } = useLocation();
 	const navigate = useNavigate();
@@ -86,9 +78,12 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9, fleromrade }) => {
 	}
 
 	const valg: Appvalg[] = [];
+	const erProd = window.location.hostname.includes('intern.nav.no');
+	// Verdikjeden bruker Docker-tjenestenavnet og skal oppføre seg som prod.
+	const erVerdikjede = window.location.hostname === 'k9-los-web';
 	if (områder.includes('K9')) {
-		valg.push('K9_LEGACY');
-		if (visLegacyOgNyK9) valg.push('K9_NY');
+		if (!erProd && !erVerdikjede) valg.push('K9_LEGACY');
+		valg.push('K9_NY');
 	}
 	if (områder.includes('AKTIVITETSPENGER')) valg.push('AKTIVITETSPENGER');
 
@@ -123,7 +118,7 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9, fleromrade }) => {
 		);
 	}
 	if (harPrefiks(pathname, k9LegacySti)) {
-		return valg.includes('K9_LEGACY') ? k9(kanBytteOmråde) : <IngenTilgang />;
+		return valg.includes('K9_LEGACY') ? k9Legacy(kanBytteOmråde) : <IngenTilgang />;
 	}
 	if (harPrefiks(pathname, aktivitetspengerSti)) {
 		return valg.includes('AKTIVITETSPENGER') ? (
@@ -135,7 +130,7 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9, fleromrade }) => {
 		);
 	}
 
-	if (pathname === områdevelgerSti || valg.length > 1) {
+	if (kanBytteOmråde) {
 		return (
 			<Side>
 				<VStack gap="space-24">
@@ -148,7 +143,7 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9, fleromrade }) => {
 					<VStack align="start" gap="space-12">
 						{valg.includes('K9_LEGACY') && (
 							<Button variant="secondary" onClick={() => navigate(tilOmråde(k9LegacySti))}>
-								{områdenavn.K9} {valg.includes('K9_NY') && '(legacy)'}
+								{områdenavn.K9} (legacy)
 							</Button>
 						)}
 						{valg.includes('K9_NY') && (
