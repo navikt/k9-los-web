@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AppContext from 'app/AppContext';
 import {
@@ -16,6 +16,8 @@ import {
 } from 'fleromrade/api/avdelingslederQueries';
 import { useHentAntallOppgaver, useValiderOppgaveQuery } from 'fleromrade/api/oppgaveQueries';
 import { tilKlientQuery } from 'fleromrade/api/oppgaveQuery';
+import { OmrådeProvider } from 'fleromrade/OmrådeContext';
+import type { Område } from 'fleromrade/områder';
 import { lagKø } from 'fleromrade/saksbehandler/testdata';
 import { mutationResultat, mutationSomLykkes, queryResultat, renderMedOmråde } from 'fleromrade/testUtils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,11 +28,12 @@ vi.mock('fleromrade/api/oppgaveQueries');
 
 const lagre = vi.fn();
 
-const visSkjema = (felter: Oppgavefelt[] = []) =>
+const visSkjema = (felter: Oppgavefelt[] = [], område?: Område) =>
 	renderMedOmråde(
 		<AppContext.Provider value={{ felter }}>
 			<BehandlingsKoForm id="1" ekspandert lukk={vi.fn()} />
 		</AppContext.Provider>,
+		{ område },
 	);
 
 beforeEach(() => {
@@ -149,6 +152,18 @@ describe('Personbeskyttelse', () => {
 });
 
 describe('Fritt valg av oppgave', () => {
+	it('skjuler avkrysningsboksen for K9 og beholder lagret verdi ved endring av køen', async () => {
+		const user = userEvent.setup();
+		vi.mocked(useKo).mockReturnValue(queryResultat(lagKø({ frittValgAvOppgave: true })));
+		visSkjema([], 'K9');
+
+		expect(screen.queryByRole('checkbox', { name: /^Fritt valg av oppgave/ })).not.toBeInTheDocument();
+		await user.type(screen.getByRole('textbox', { name: 'Beskrivelse' }), 'Ny beskrivelse');
+		await user.click(screen.getByRole('button', { name: 'Lagre oppgavekø' }));
+
+		expect(lagre).toHaveBeenCalledWith(expect.objectContaining({ frittValgAvOppgave: true }));
+	});
+
 	it('er av som standard og lagres sammen med oppgavekøen', async () => {
 		const user = userEvent.setup();
 		visSkjema();
@@ -187,7 +202,9 @@ describe('Fritt valg av oppgave', () => {
 				<BehandlingsKoForm id="1" ekspandert={ekspandert} lukk={vi.fn()} />
 			</AppContext.Provider>
 		);
-		const { rerender } = renderMedOmråde(skjema(true));
+		const { rerender } = render(skjema(true), {
+			wrapper: ({ children }) => <OmrådeProvider område="AKTIVITETSPENGER">{children}</OmrådeProvider>,
+		});
 		await user.click(screen.getByRole('checkbox', { name: /^Fritt valg av oppgave/ }));
 		rerender(skjema(false));
 		rerender(skjema(true));

@@ -20,6 +20,7 @@ import {
 } from 'fleromrade/api/avdelingslederQueries';
 import type { Saksbehandler } from 'fleromrade/avdelingsleder/saksbehandlere/saksbehandlerTsType';
 import KøKriterieEditor from 'fleromrade/filter/KøKriterieEditor';
+import { useOmråde } from 'fleromrade/OmrådeContext';
 import { saksbehandlerEnhet } from 'fleromrade/saksbehandler/oppgave/saksbehandlerEnhet';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -55,6 +56,7 @@ const saksbehandlereMapper = (saksbehandlere: Saksbehandler[]) => {
 };
 
 const BehandlingsKoForm = ({ kø, alleSaksbehandlere, lukk, ekspandert, id }: BehandlingsKoFormProps) => {
+	const { område } = useOmråde();
 	const { versjon } = kø;
 	const [visFilterModal, setVisFilterModal] = useState(false);
 	const [visSuksess, setVisSuksess] = useState(false);
@@ -131,14 +133,16 @@ const BehandlingsKoForm = ({ kø, alleSaksbehandlere, lukk, ekspandert, id }: Be
 								maxLength: { value: 4000, message: 'Feltet kan ikke være lengre enn 4000 tegn' },
 							})}
 						/>
-						<VStack paddingBlock="space-16 space-0">
-							<Checkbox
-								description={`Viser ikke knappen "Gi meg neste oppgave i køen".`}
-								{...formMethods.register(fieldnames.FRITT_VALG_AV_OPPGAVE)}
-							>
-								Fritt valg av oppgave
-							</Checkbox>
-						</VStack>
+						{område !== 'K9' && (
+							<VStack paddingBlock="space-16 space-0">
+								<Checkbox
+									description={`Viser ikke knappen "Gi meg neste oppgave i køen".`}
+									{...formMethods.register(fieldnames.FRITT_VALG_AV_OPPGAVE)}
+								>
+									Fritt valg av oppgave
+								</Checkbox>
+							</VStack>
+						)}
 					</div>
 				</div>
 				<div className="w-full">
