@@ -21,6 +21,11 @@ let antallIKø = 5;
 
 const kallTil = (url: string) => vi.mocked(losClient).mock.calls.filter(([config]) => config.url === url).length;
 
+const Oppgaver = () => {
+	const { data } = useOppgaverIKø(1);
+	return <OppgaveTabell oppgaver={data ?? []} visHandlinger />;
+};
+
 beforeEach(() => {
 	vi.clearAllMocks();
 	antallIKø = 5;
@@ -63,10 +68,6 @@ describe('reserver og åpne fra køen', () => {
 				}
 				return {} as never;
 			});
-			const Oppgaver = () => {
-				const { data } = useOppgaverIKø(1);
-				return <OppgaveTabell oppgaver={data ?? []} visHandlinger />;
-			};
 			renderMedOmråde(<Oppgaver />);
 			const knapp = await screen.findByRole('button', { name: 'Reserver oppgave ABC12' });
 			await waitFor(() => expect(knapp).toBeEnabled());
