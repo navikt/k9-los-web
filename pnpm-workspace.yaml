@@ -21,29 +21,22 @@ verifyDepsBeforeRun: false
 # versjon vi ikke bruker, men som ga sikkerhetsvarsler i lockfila.
 autoInstallPeers: false
 
-# @nais/apm importerer aldri react-router-dom (routing-hjelperne tar exports inn
-# som props), og markerer den som optional peer fra 0.5.0. GitHub Packages tar
-# derimot ikke med peerDependenciesMeta i registry-metadataen, så pnpm ser peeren
-# som påkrevd og advarer. Advarselen er trygg å ignorere.
+# @nais/apm deklarerer react-router-dom som valgfri, men GitHub Packages
+# utelater peerDependenciesMeta. Appen sender inn funksjonene fra react-router.
 peerDependencyRules:
   ignoreMissing:
     - react-router-dom
 
-# @nais/apm styrer Faro-versjonen. Hele Faro-familien (inkludert faro-react i
-# package.json) skal ha samme versjon som @nais/apm pinner for faro-web-sdk:
-#   pnpm view @nais/apm@<versjon> dependencies
-# Dependabot ignorerer @grafana/faro-*, så bump disse for hånd når apm bumpes.
+# Sjekk Faro-versjonen med `pnpm view @nais/apm@<versjon> dependencies` når
+# @nais/apm oppdateres. Hvis versjonen endres, oppdater overridene og
+# @grafana/faro-react i package.json samtidig. Dependabot ignorerer Faro-pakkene.
 #
-# Alle pakkene må dele én faro-core. Med to kopier ser faro-react (brukt av
-# ApmErrorBoundary/ApmRoutes) en no-op-instans, og feil rapporteres ikke.
-# Internt bruker Faro-pakkene ^-ranges, så uten override kan pnpm dra inn en
-# nyere faro-core enn den @nais/apm bruker.
-#
-# Historikk: 2.11.0 var låst fordi faro-web-sdk 2.12 sender en Idempotency-Key-
-# header som Alloy ikke tillot i CORS (https://github.com/nais/apm/pull/87).
-# Nais rullet ut Alloy 1.20.0 med fiks 2026-10-02, og @nais/apm 0.7.3 pinner 2.12.1.
+# Faro-pakkene bruker ^-intervaller internt. Overridene sørger for at de deler
+# én faro-core, slik at ApmErrorBoundary og ApmRoutes bruker instansen @nais/apm
+# initialiserer.
 overrides:
   '@grafana/faro-core': 2.12.1
   '@grafana/faro-web-sdk': 2.12.1
   '@grafana/faro-web-tracing': 2.12.1
-  '@grafana/faro-react': 2.12.1
+  # Fjern når OpenTelemetry-SDK-ene som Faro bruker, støtter API 1.10.
+  '@opentelemetry/api': 1.9.1
