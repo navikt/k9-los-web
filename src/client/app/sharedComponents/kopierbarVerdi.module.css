@@ -20,10 +20,10 @@
 	transition: opacity 100ms ease-out;
 }
 
+.knapp:has(:focus-visible),
 .kopiert .knapp,
 .wrapper:hover .knapp,
-.område:hover .knapp,
-.knapp:has(:focus-visible) {
+.område:hover .knapp {
 	opacity: 1;
 	pointer-events: auto;
 }
