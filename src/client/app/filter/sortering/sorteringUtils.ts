@@ -1,66 +1,83 @@
-export enum SORTERING_ALTERNATIVER {
-	mottattDatoEldstTilNyest = 'mottattDatoEldstTilNyest',
-	mottattDatoNyestTilEldst = 'mottattDatoNyestTilEldst',
-	feilutbetaltBeløpSynkende = 'feilutbetaltBeløpSynkende',
-	feilutbetalingsdatoEldstTilNyest = 'feilutbetalingsdatoSynkende',
-	førsteGangHosBeslutterEldstTilNyest = 'førsteGangHosBeslutterEldstTilNyest',
-}
+import type { Omrader } from 'api/generated/los.schemas';
+import { type EnkelOrderFelt, OppgavefilterKode, type OppgaveQuery, type OrderFelt } from 'filter/filterTsTypes';
 
-const koder = {
-	mottattDato: 'mottattDato',
-	førsteFeilutbetalingDato: 'førsteFeilutbetalingDato',
-	feilutbetaltBeløp: 'feilutbetaltBeløp',
-	tidFørsteGangHosBeslutter: 'tidFørsteGangHosBeslutter',
-};
-export const mapKodeTilSorteringParams = (kode: SORTERING_ALTERNATIVER) => {
-	switch (kode) {
-		case SORTERING_ALTERNATIVER.mottattDatoEldstTilNyest:
-			return {
-				kode: koder.mottattDato,
-				område: 'K9',
-				økende: true,
-			};
-		case SORTERING_ALTERNATIVER.mottattDatoNyestTilEldst:
-			return {
-				kode: koder.mottattDato,
-				område: 'K9',
-				økende: false,
-			};
-		case SORTERING_ALTERNATIVER.feilutbetaltBeløpSynkende:
-			return {
-				kode: koder.feilutbetaltBeløp,
-				område: 'K9',
-				økende: false,
-			};
-		case SORTERING_ALTERNATIVER.feilutbetalingsdatoEldstTilNyest:
-			return {
-				kode: koder.førsteFeilutbetalingDato,
-				område: 'K9',
-				økende: true,
-			};
-		case SORTERING_ALTERNATIVER.førsteGangHosBeslutterEldstTilNyest:
-			return {
-				kode: koder.tidFørsteGangHosBeslutter,
-				område: 'K9',
-				økende: true,
-			};
-
-		default:
-			return null;
-	}
+export type Sorteringsvalg = {
+	visningstekst: string;
+	select: Omit<EnkelOrderFelt, 'type'>;
 };
 
-export const mapSorteringParamsTilKode = ({ kode, økende }: { kode: string; økende: boolean }) => {
-	switch (kode) {
-		case koder.mottattDato:
-			return økende ? SORTERING_ALTERNATIVER.mottattDatoEldstTilNyest : SORTERING_ALTERNATIVER.mottattDatoNyestTilEldst;
-		case koder.førsteFeilutbetalingDato:
-			return SORTERING_ALTERNATIVER.feilutbetalingsdatoEldstTilNyest;
-		case koder.feilutbetaltBeløp:
-			return SORTERING_ALTERNATIVER.feilutbetaltBeløpSynkende;
-		case koder.tidFørsteGangHosBeslutter:
-			return SORTERING_ALTERNATIVER.førsteGangHosBeslutterEldstTilNyest;
-		default:
-			return null;
+export const sorteringsvalgPerOmråde: Record<Omrader, readonly Sorteringsvalg[]> = {
+	K9: [
+		{
+			visningstekst: 'Mottatt dato: eldste til nyeste',
+			select: { område: 'K9', kode: OppgavefilterKode.MottattDato, økende: true },
+		},
+		{
+			visningstekst: 'Mottatt dato: nyeste til eldste',
+			select: { område: 'K9', kode: OppgavefilterKode.MottattDato, økende: false },
+		},
+		{
+			visningstekst: 'Feilutbetaling: høyeste til laveste beløp (kun tilbakekreving)',
+			select: { område: 'K9', kode: 'feilutbetaltBeløp', økende: false },
+		},
+		{
+			visningstekst: 'Feilutbetalingsdato: eldste til nyeste (kun tilbakekreving)',
+			select: { område: 'K9', kode: 'førsteFeilutbetalingDato', økende: true },
+		},
+		{
+			visningstekst: 'Tidspunkt første gang hos beslutter: eldste til nyeste',
+			select: { område: 'K9', kode: 'tidFørsteGangHosBeslutter', økende: true },
+		},
+	],
+	AKTIVITETSPENGER: [
+		{
+			visningstekst: 'Mottatt dato: eldste til nyeste',
+			select: { område: 'AKTIVITETSPENGER', kode: OppgavefilterKode.MottattDato, økende: true },
+		},
+		{
+			visningstekst: 'Mottatt dato: nyeste til eldste',
+			select: { område: 'AKTIVITETSPENGER', kode: OppgavefilterKode.MottattDato, økende: false },
+		},
+	],
+	UNGDOMSPROGRAMYTELSEN: [
+		{
+			visningstekst: 'Mottatt dato: eldste til nyeste',
+			select: { område: 'UNGDOMSPROGRAMYTELSEN', kode: OppgavefilterKode.MottattDato, økende: true },
+		},
+		{
+			visningstekst: 'Mottatt dato: nyeste til eldste',
+			select: { område: 'UNGDOMSPROGRAMYTELSEN', kode: OppgavefilterKode.MottattDato, økende: false },
+		},
+	],
+};
+
+export const sorteringsverdi = ({ område, kode, økende }: Sorteringsvalg['select']) =>
+	JSON.stringify([område, kode, økende]);
+
+export const finnSorteringsvalg = (order: readonly OrderFelt[], alternativer: readonly Sorteringsvalg[]) => {
+	const [sortering] = order;
+	if (order.length !== 1 || sortering.type !== 'enkel') return undefined;
+
+	const verdi = sorteringsverdi(sortering);
+	return alternativer.find(({ select }) => sorteringsverdi(select) === verdi);
+};
+
+export const rettFeilOmrådeForMottattDato = (query: OppgaveQuery, alternativer: readonly Sorteringsvalg[]) => {
+	const [sortering] = query.order;
+	if (
+		query.order.length !== 1 ||
+		sortering.type !== 'enkel' ||
+		sortering.område !== 'K9' ||
+		sortering.kode !== OppgavefilterKode.MottattDato ||
+		finnSorteringsvalg(query.order, alternativer)
+	) {
+		return query;
 	}
+
+	const gyldigValg = alternativer.find(
+		({ select }) => select.kode === OppgavefilterKode.MottattDato && select.økende === sortering.økende,
+	);
+	if (!gyldigValg) return query;
+
+	return { ...query, order: [{ ...sortering, ...gyldigValg.select }] };
 };

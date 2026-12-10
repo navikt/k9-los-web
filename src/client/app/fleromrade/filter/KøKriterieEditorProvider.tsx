@@ -7,7 +7,13 @@ import type { OppgaveQuery } from 'filter/filterTsTypes';
 import OppgaveQueryModel from 'filter/OppgaveQueryModel';
 import { applyFunctions, type QueryFunction } from 'filter/queryUtils';
 import EnkelSortering from 'filter/sortering/EnkelSortering';
+import {
+	finnSorteringsvalg,
+	rettFeilOmrådeForMottattDato,
+	sorteringsvalgPerOmråde,
+} from 'filter/sortering/sorteringUtils';
 import { useHentAntallOppgaver, useValiderOppgaveQuery } from 'fleromrade/api/oppgaveQueries';
+import { useOmråde } from 'fleromrade/OmrådeContext';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './KøKriterieEditorProvider.module.css';
 
@@ -28,15 +34,19 @@ const KøKriterieEditorProvider = ({
 	hovedknappTekst,
 	children,
 }: OwnProps) => {
+	const { område } = useOmråde();
+	const sorteringsvalg = sorteringsvalgPerOmråde[område];
 	const [queryErrorMessage, setQueryErrorMessage] = useState(null);
 	const [queryErrors, setQueryErrors] = useState<WithNodeId<{ _nodeId: string; felt: string; message: string }>[]>([]);
 	const [shouldRevalidate, setShouldRevalidate] = useState(false);
-	const [oppgaveQuery, setOppgaveQuery] = useState(
-		initialQuery
-			? new OppgaveQueryModel(initialQuery).toIdentifiedQuery()
-			: new OppgaveQueryModel().toIdentifiedQuery(),
-	);
+	const [oppgaveQuery, setOppgaveQuery] = useState(() => {
+		const query =
+			initialQuery && visSortering ? rettFeilOmrådeForMottattDato(initialQuery, sorteringsvalg) : initialQuery;
+		return new OppgaveQueryModel(query).toIdentifiedQuery();
+	});
 	const [antallOppgaver, setAntallOppgaver] = useState<number>();
+	const harUgyldigSortering =
+		visSortering && oppgaveQuery.order.length > 0 && !finnSorteringsvalg(oppgaveQuery.order, sorteringsvalg);
 
 	const { isPending: validerIsPending, mutate: validerMutate } = useValiderOppgaveQuery();
 
@@ -129,7 +139,14 @@ const KøKriterieEditorProvider = ({
 					<div className="bg-ax-bg-neutral-soft rounded flex gap-8 p-5 mt-8">
 						{visSortering && (
 							<div className="w-6/12">
-								<EnkelSortering />
+								<EnkelSortering
+									alternativer={sorteringsvalg}
+									feilmelding={
+										harUgyldigSortering
+											? 'Sorteringen støttes ikke for dette området. Velg en ny sortering.'
+											: undefined
+									}
+								/>
 							</div>
 						)}
 						<div className="flex flex-col">
@@ -143,7 +160,7 @@ const KøKriterieEditorProvider = ({
 								size="small"
 								onClick={hentAntall}
 								loading={validerIsPending || hentAntallIsPending}
-								disabled={validerIsPending || hentAntallIsPending}
+								disabled={harUgyldigSortering || validerIsPending || hentAntallIsPending}
 							>
 								Oppdater antall
 							</Button>
@@ -159,7 +176,11 @@ const KøKriterieEditorProvider = ({
 							<Button className="mr-2" variant="secondary" onClick={avbryt} disabled={validerIsPending}>
 								Avbryt
 							</Button>
-							<Button onClick={validerOgLagre} loading={validerIsPending} disabled={validerIsPending}>
+							<Button
+								onClick={validerOgLagre}
+								loading={validerIsPending}
+								disabled={harUgyldigSortering || validerIsPending}
+							>
 								{hovedknappTekst}
 							</Button>
 						</div>
