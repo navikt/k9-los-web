@@ -40,6 +40,7 @@ import type {
 	HentAktivReservasjonParams,
 	HentFerdigstiltePerEnhetParams,
 	HentOppgavekoerForSaksbehandlerSomAvdelingslederParams,
+	HentOppgaverISaksbehandlerkoMedSorteringskolonneParams,
 	HentOppgaverISaksbehandlerkoParams,
 	HentSaksbehandlerNøkkeltallParams,
 	HentUttrekksresultatSomJsonParams,
@@ -60,6 +61,7 @@ import type {
 	OppgaveNokkelDto,
 	OppgaveNokkelUtenOmradeDto,
 	OppgaveQuery,
+	OppgaverIKoDto,
 	OppgaveSammendragDto,
 	OppgaveStatusDto,
 	OpprettOppgaveKoDto,
@@ -134,6 +136,7 @@ export type HentInnloggetBrukersOmråderQueryResult = NonNullable<
 >;
 export type HentInnloggetBrukersOmråderQueryError = ErrorType<unknown>;
 
+/** @summary Hent områder med basistilgang for innlogget bruker */
 export function useHentInnloggetBrukersOmråder<
 	TData = Awaited<ReturnType<typeof hentInnloggetBrukersOmråder>>,
 	TError = ErrorType<unknown>,
@@ -152,6 +155,7 @@ export function useHentInnloggetBrukersOmråder<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent områder med basistilgang for innlogget bruker */
 export function useHentInnloggetBrukersOmråder<
 	TData = Awaited<ReturnType<typeof hentInnloggetBrukersOmråder>>,
 	TError = ErrorType<unknown>,
@@ -170,6 +174,7 @@ export function useHentInnloggetBrukersOmråder<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent områder med basistilgang for innlogget bruker */
 export function useHentInnloggetBrukersOmråder<
 	TData = Awaited<ReturnType<typeof hentInnloggetBrukersOmråder>>,
 	TError = ErrorType<unknown>,
@@ -180,10 +185,7 @@ export function useHentInnloggetBrukersOmråder<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent områder med basistilgang for innlogget bruker
- */
-
+/** @summary Hent områder med basistilgang for innlogget bruker */
 export function useHentInnloggetBrukersOmråder<
 	TData = Awaited<ReturnType<typeof hentInnloggetBrukersOmråder>>,
 	TError = ErrorType<unknown>,
@@ -248,6 +250,7 @@ export const getHentInnloggetBrukerQueryOptions = <
 export type HentInnloggetBrukerQueryResult = NonNullable<Awaited<ReturnType<typeof hentInnloggetBruker>>>;
 export type HentInnloggetBrukerQueryError = ErrorType<unknown>;
 
+/** @summary Hent innlogget bruker med tilganger for området */
 export function useHentInnloggetBruker<
 	TData = Awaited<ReturnType<typeof hentInnloggetBruker>>,
 	TError = ErrorType<unknown>,
@@ -267,6 +270,7 @@ export function useHentInnloggetBruker<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent innlogget bruker med tilganger for området */
 export function useHentInnloggetBruker<
 	TData = Awaited<ReturnType<typeof hentInnloggetBruker>>,
 	TError = ErrorType<unknown>,
@@ -286,6 +290,7 @@ export function useHentInnloggetBruker<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent innlogget bruker med tilganger for området */
 export function useHentInnloggetBruker<
 	TData = Awaited<ReturnType<typeof hentInnloggetBruker>>,
 	TError = ErrorType<unknown>,
@@ -297,10 +302,7 @@ export function useHentInnloggetBruker<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent innlogget bruker med tilganger for området
- */
-
+/** @summary Hent innlogget bruker med tilganger for området */
 export function useHentInnloggetBruker<
 	TData = Awaited<ReturnType<typeof hentInnloggetBruker>>,
 	TError = ErrorType<unknown>,
@@ -366,6 +368,7 @@ export const getHentDriftsmeldingerQueryOptions = <
 export type HentDriftsmeldingerQueryResult = NonNullable<Awaited<ReturnType<typeof hentDriftsmeldinger>>>;
 export type HentDriftsmeldingerQueryError = ErrorType<void>;
 
+/** @summary Hent driftsmeldinger */
 export function useHentDriftsmeldinger<
 	TData = Awaited<ReturnType<typeof hentDriftsmeldinger>>,
 	TError = ErrorType<void>,
@@ -385,6 +388,7 @@ export function useHentDriftsmeldinger<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent driftsmeldinger */
 export function useHentDriftsmeldinger<
 	TData = Awaited<ReturnType<typeof hentDriftsmeldinger>>,
 	TError = ErrorType<void>,
@@ -404,6 +408,7 @@ export function useHentDriftsmeldinger<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent driftsmeldinger */
 export function useHentDriftsmeldinger<
 	TData = Awaited<ReturnType<typeof hentDriftsmeldinger>>,
 	TError = ErrorType<void>,
@@ -415,10 +420,7 @@ export function useHentDriftsmeldinger<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent driftsmeldinger
- */
-
+/** @summary Hent driftsmeldinger */
 export function useHentDriftsmeldinger<
 	TData = Awaited<ReturnType<typeof hentDriftsmeldinger>>,
 	TError = ErrorType<void>,
@@ -500,9 +502,7 @@ export type OpprettDriftsmeldingMutationBody = BodyType<Driftsmelding> | undefin
 export type OpprettDriftsmeldingMutationError = ErrorType<void>;
 export type OpprettDriftsmeldingMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<Driftsmelding> };
 
-/**
- * @summary Opprett driftsmelding
- */
+/** @summary Opprett driftsmelding */
 export const useOpprettDriftsmelding = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -584,9 +584,7 @@ export type SlettDriftsmeldingMutationBody = BodyType<IdDto> | undefined;
 export type SlettDriftsmeldingMutationError = ErrorType<void>;
 export type SlettDriftsmeldingMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<IdDto> };
 
-/**
- * @summary Slett driftsmelding
- */
+/** @summary Slett driftsmelding */
 export const useSlettDriftsmelding = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -671,9 +669,7 @@ export type EndreDriftsmeldingstatusMutationVariables = {
 	data?: BodyType<DriftsmeldingSwitch>;
 };
 
-/**
- * @summary Aktiver eller deaktiver driftsmelding
- */
+/** @summary Aktiver eller deaktiver driftsmelding */
 export const useEndreDriftsmeldingstatus = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -757,6 +753,7 @@ export type SøkEtterOppgaverMutationError = ErrorType<void>;
 export type SøkEtterOppgaverMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<SokRequest> };
 
 /**
+ * Dersom input er på 9 tegn antas den som journalpostId, ved 11 tegn som fødselsnummer, og ellers som fagsaknummer.
  * @summary Søk med fritekst etter oppgaver
  */
 export const useSøkEtterOppgaver = <TError = ErrorType<void>, TContext = unknown>(
@@ -826,6 +823,7 @@ export type HentSaksbehandlersOppgavekoerQueryResult = NonNullable<
 >;
 export type HentSaksbehandlersOppgavekoerQueryError = ErrorType<void>;
 
+/** @summary Hent saksbehandlers oppgavekøer */
 export function useHentSaksbehandlersOppgavekoer<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlersOppgavekoer>>,
 	TError = ErrorType<void>,
@@ -845,6 +843,7 @@ export function useHentSaksbehandlersOppgavekoer<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent saksbehandlers oppgavekøer */
 export function useHentSaksbehandlersOppgavekoer<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlersOppgavekoer>>,
 	TError = ErrorType<void>,
@@ -864,6 +863,7 @@ export function useHentSaksbehandlersOppgavekoer<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent saksbehandlers oppgavekøer */
 export function useHentSaksbehandlersOppgavekoer<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlersOppgavekoer>>,
 	TError = ErrorType<void>,
@@ -875,10 +875,7 @@ export function useHentSaksbehandlersOppgavekoer<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent saksbehandlers oppgavekøer
- */
-
+/** @summary Hent saksbehandlers oppgavekøer */
 export function useHentSaksbehandlersOppgavekoer<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlersOppgavekoer>>,
 	TError = ErrorType<void>,
@@ -960,6 +957,7 @@ export type HentOppgaverISaksbehandlerkoQueryResult = NonNullable<
 >;
 export type HentOppgaverISaksbehandlerkoQueryError = ErrorType<void>;
 
+/** @summary Hent oppgaver i oppgavekø */
 export function useHentOppgaverISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -981,6 +979,7 @@ export function useHentOppgaverISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgaver i oppgavekø */
 export function useHentOppgaverISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1002,6 +1001,7 @@ export function useHentOppgaverISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgaver i oppgavekø */
 export function useHentOppgaverISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1015,10 +1015,7 @@ export function useHentOppgaverISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent oppgaver i oppgavekø
- */
-
+/** @summary Hent oppgaver i oppgavekø */
 export function useHentOppgaverISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1033,6 +1030,165 @@ export function useHentOppgaverISaksbehandlerko<
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 	const queryOptions = getHentOppgaverISaksbehandlerkoQueryOptions(omrade, id, params, options);
+
+	const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+		queryKey: DataTag<QueryKey, TData, TError>;
+	};
+
+	return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Hent oppgaver i oppgavekø med sorteringskolonne
+ */
+export const hentOppgaverISaksbehandlerkoMedSorteringskolonne = (
+	omrade: OmradeUrlSegment,
+	id: number,
+	params?: HentOppgaverISaksbehandlerkoMedSorteringskolonneParams,
+	options?: SecondParameter<typeof losClient>,
+	signal?: AbortSignal,
+) => {
+	return losClient<OppgaverIKoDto>(
+		{
+			url: `/api/fleromrade/${omrade}/saksbehandler/oppgaveko/${id}/oppgaver-i-koen-med-sorteringskolonne`,
+			method: 'GET',
+			params,
+			signal,
+		},
+		options,
+	);
+};
+
+export const getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryKey = (
+	omrade: OmradeUrlSegment,
+	id: number,
+	params?: HentOppgaverISaksbehandlerkoMedSorteringskolonneParams,
+) => {
+	return [
+		`/api/fleromrade/${omrade}/saksbehandler/oppgaveko/${id}/oppgaver-i-koen-med-sorteringskolonne`,
+		...(params ? [params] : []),
+	] as const;
+};
+
+export const getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryOptions = <
+	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>,
+	TError = ErrorType<void>,
+>(
+	omrade: OmradeUrlSegment,
+	id: number,
+	params?: HentOppgaverISaksbehandlerkoMedSorteringskolonneParams,
+	options?: {
+		query?: Partial<
+			UseQueryOptions<Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>, TError, TData>
+		>;
+		request?: SecondParameter<typeof losClient>;
+	},
+) => {
+	const { query: queryOptions, request: requestOptions } = options ?? {};
+
+	const queryKey =
+		queryOptions?.queryKey ?? getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryKey(omrade, id, params);
+
+	const queryFn: QueryFunction<Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>> = ({
+		signal,
+	}) => hentOppgaverISaksbehandlerkoMedSorteringskolonne(omrade, id, params, requestOptions, signal);
+
+	return {
+		queryKey,
+		queryFn,
+		enabled: omrade !== null && omrade !== undefined && id !== null && id !== undefined,
+		...queryOptions,
+	} as UseQueryOptions<Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>, TError, TData> & {
+		queryKey: DataTag<QueryKey, TData, TError>;
+	};
+};
+
+export type HentOppgaverISaksbehandlerkoMedSorteringskolonneQueryResult = NonNullable<
+	Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>
+>;
+export type HentOppgaverISaksbehandlerkoMedSorteringskolonneQueryError = ErrorType<void>;
+
+/** @summary Hent oppgaver i oppgavekø med sorteringskolonne */
+export function useHentOppgaverISaksbehandlerkoMedSorteringskolonne<
+	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>,
+	TError = ErrorType<void>,
+>(
+	omrade: OmradeUrlSegment,
+	id: number,
+	params: undefined | HentOppgaverISaksbehandlerkoMedSorteringskolonneParams,
+	options: {
+		query: Partial<
+			UseQueryOptions<Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>, TError, TData>
+		> &
+			Pick<
+				DefinedInitialDataOptions<
+					Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>,
+					TError,
+					Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>
+				>,
+				'initialData'
+			>;
+		request?: SecondParameter<typeof losClient>;
+	},
+	queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgaver i oppgavekø med sorteringskolonne */
+export function useHentOppgaverISaksbehandlerkoMedSorteringskolonne<
+	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>,
+	TError = ErrorType<void>,
+>(
+	omrade: OmradeUrlSegment,
+	id: number,
+	params?: HentOppgaverISaksbehandlerkoMedSorteringskolonneParams,
+	options?: {
+		query?: Partial<
+			UseQueryOptions<Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>, TError, TData>
+		> &
+			Pick<
+				UndefinedInitialDataOptions<
+					Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>,
+					TError,
+					Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>
+				>,
+				'initialData'
+			>;
+		request?: SecondParameter<typeof losClient>;
+	},
+	queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgaver i oppgavekø med sorteringskolonne */
+export function useHentOppgaverISaksbehandlerkoMedSorteringskolonne<
+	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>,
+	TError = ErrorType<void>,
+>(
+	omrade: OmradeUrlSegment,
+	id: number,
+	params?: HentOppgaverISaksbehandlerkoMedSorteringskolonneParams,
+	options?: {
+		query?: Partial<
+			UseQueryOptions<Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>, TError, TData>
+		>;
+		request?: SecondParameter<typeof losClient>;
+	},
+	queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgaver i oppgavekø med sorteringskolonne */
+export function useHentOppgaverISaksbehandlerkoMedSorteringskolonne<
+	TData = Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>,
+	TError = ErrorType<void>,
+>(
+	omrade: OmradeUrlSegment,
+	id: number,
+	params?: HentOppgaverISaksbehandlerkoMedSorteringskolonneParams,
+	options?: {
+		query?: Partial<
+			UseQueryOptions<Awaited<ReturnType<typeof hentOppgaverISaksbehandlerkoMedSorteringskolonne>>, TError, TData>
+		>;
+		request?: SecondParameter<typeof losClient>;
+	},
+	queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+	const queryOptions = getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryOptions(omrade, id, params, options);
 
 	const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
 		queryKey: DataTag<QueryKey, TData, TError>;
@@ -1093,6 +1249,7 @@ export type HentSaksbehandlereISaksbehandlerkoQueryResult = NonNullable<
 >;
 export type HentSaksbehandlereISaksbehandlerkoQueryError = ErrorType<void>;
 
+/** @summary Hent medlemmer av oppgavekø */
 export function useHentSaksbehandlereISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1113,6 +1270,7 @@ export function useHentSaksbehandlereISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent medlemmer av oppgavekø */
 export function useHentSaksbehandlereISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1133,6 +1291,7 @@ export function useHentSaksbehandlereISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent medlemmer av oppgavekø */
 export function useHentSaksbehandlereISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1145,10 +1304,7 @@ export function useHentSaksbehandlereISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent medlemmer av oppgavekø
- */
-
+/** @summary Hent medlemmer av oppgavekø */
 export function useHentSaksbehandlereISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1225,6 +1381,7 @@ export type HentAntallOppgaverUtenReserverteISaksbehandlerkoQueryResult = NonNul
 >;
 export type HentAntallOppgaverUtenReserverteISaksbehandlerkoQueryError = ErrorType<void>;
 
+/** @summary Hent antall ledige oppgaver */
 export function useHentAntallOppgaverUtenReserverteISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentAntallOppgaverUtenReserverteISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1247,6 +1404,7 @@ export function useHentAntallOppgaverUtenReserverteISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent antall ledige oppgaver */
 export function useHentAntallOppgaverUtenReserverteISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentAntallOppgaverUtenReserverteISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1269,6 +1427,7 @@ export function useHentAntallOppgaverUtenReserverteISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent antall ledige oppgaver */
 export function useHentAntallOppgaverUtenReserverteISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentAntallOppgaverUtenReserverteISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1283,10 +1442,7 @@ export function useHentAntallOppgaverUtenReserverteISaksbehandlerko<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent antall ledige oppgaver
- */
-
+/** @summary Hent antall ledige oppgaver */
 export function useHentAntallOppgaverUtenReserverteISaksbehandlerko<
 	TData = Awaited<ReturnType<typeof hentAntallOppgaverUtenReserverteISaksbehandlerko>>,
 	TError = ErrorType<void>,
@@ -1371,9 +1527,7 @@ export type ReserverNesteOppgaveFraSaksbehandlerkoMutationResult = NonNullable<
 export type ReserverNesteOppgaveFraSaksbehandlerkoMutationError = ErrorType<void>;
 export type ReserverNesteOppgaveFraSaksbehandlerkoMutationVariables = { omrade: OmradeUrlSegment; id: number };
 
-/**
- * @summary Reserver neste oppgave
- */
+/** @summary Reserver neste oppgave */
 export const useReserverNesteOppgaveFraSaksbehandlerko = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -1457,9 +1611,7 @@ export type ReserverOppgaveMutationVariables = {
 	data?: BodyType<OppgaveNokkelUtenOmradeDto>;
 };
 
-/**
- * @summary Reserver oppgave
- */
+/** @summary Reserver oppgave */
 export const useReserverOppgave = <TError = ErrorType<string>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -1481,7 +1633,7 @@ export const useReserverOppgave = <TError = ErrorType<string>, TContext = unknow
 };
 
 /**
- * @summary Reserver oppgave for en saksbehandler
+ * @summary Reserver oppgave for en saksbehandler, annen enn seg selv
  */
 export const reserverOppgaveForSaksbehandler = (
 	omrade: OmradeUrlSegment,
@@ -1549,9 +1701,7 @@ export type ReserverOppgaveForSaksbehandlerMutationVariables = {
 	data?: BodyType<ReserverForSaksbehandlerDto>;
 };
 
-/**
- * @summary Reserver oppgave for en saksbehandler
- */
+/** @summary Reserver oppgave for en saksbehandler, annen enn seg selv */
 export const useReserverOppgaveForSaksbehandler = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -1617,6 +1767,7 @@ export const getHentReserverteOppgaverQueryOptions = <
 export type HentReserverteOppgaverQueryResult = NonNullable<Awaited<ReturnType<typeof hentReserverteOppgaver>>>;
 export type HentReserverteOppgaverQueryError = ErrorType<void | string>;
 
+/** @summary Hent reserverte oppgaver */
 export function useHentReserverteOppgaver<
 	TData = Awaited<ReturnType<typeof hentReserverteOppgaver>>,
 	TError = ErrorType<void | string>,
@@ -1636,6 +1787,7 @@ export function useHentReserverteOppgaver<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent reserverte oppgaver */
 export function useHentReserverteOppgaver<
 	TData = Awaited<ReturnType<typeof hentReserverteOppgaver>>,
 	TError = ErrorType<void | string>,
@@ -1655,6 +1807,7 @@ export function useHentReserverteOppgaver<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent reserverte oppgaver */
 export function useHentReserverteOppgaver<
 	TData = Awaited<ReturnType<typeof hentReserverteOppgaver>>,
 	TError = ErrorType<void | string>,
@@ -1666,10 +1819,7 @@ export function useHentReserverteOppgaver<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent reserverte oppgaver
- */
-
+/** @summary Hent reserverte oppgaver */
 export function useHentReserverteOppgaver<
 	TData = Awaited<ReturnType<typeof hentReserverteOppgaver>>,
 	TError = ErrorType<void | string>,
@@ -1754,9 +1904,7 @@ export type OpphevReservasjonerMutationVariables = {
 	data?: BodyType<AnnullerReservasjonDto[]>;
 };
 
-/**
- * @summary Opphev reservasjoner
- */
+/** @summary Opphev reservasjoner */
 export const useOpphevReservasjoner = <TError = ErrorType<void | string>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -1838,9 +1986,7 @@ export type ForlengReservasjonMutationBody = BodyType<ForlengReservasjonDto> | u
 export type ForlengReservasjonMutationError = ErrorType<void | string>;
 export type ForlengReservasjonMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<ForlengReservasjonDto> };
 
-/**
- * @summary Forleng reservasjon
- */
+/** @summary Forleng reservasjon */
 export const useForlengReservasjon = <TError = ErrorType<void | string>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -1922,9 +2068,7 @@ export type FlyttReservasjonMutationBody = BodyType<FlyttReservasjonDto> | undef
 export type FlyttReservasjonMutationError = ErrorType<void | string>;
 export type FlyttReservasjonMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<FlyttReservasjonDto> };
 
-/**
- * @summary Flytt reservasjon
- */
+/** @summary Flytt reservasjon */
 export const useFlyttReservasjon = <TError = ErrorType<void | string>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -2009,9 +2153,7 @@ export type EndreReservasjonerMutationVariables = {
 	data?: BodyType<ReservasjonEndringDto[]>;
 };
 
-/**
- * @summary Endre reservasjoner
- */
+/** @summary Endre reservasjoner */
 export const useEndreReservasjoner = <TError = ErrorType<void | string>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -2079,6 +2221,7 @@ export type HentSaksbehandlereForReservasjonQueryResult = NonNullable<
 >;
 export type HentSaksbehandlereForReservasjonQueryError = ErrorType<void>;
 
+/** @summary Hent saksbehandlere reservasjonen kan flyttes til */
 export function useHentSaksbehandlereForReservasjon<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereForReservasjon>>,
 	TError = ErrorType<void>,
@@ -2098,6 +2241,7 @@ export function useHentSaksbehandlereForReservasjon<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent saksbehandlere reservasjonen kan flyttes til */
 export function useHentSaksbehandlereForReservasjon<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereForReservasjon>>,
 	TError = ErrorType<void>,
@@ -2117,6 +2261,7 @@ export function useHentSaksbehandlereForReservasjon<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent saksbehandlere reservasjonen kan flyttes til */
 export function useHentSaksbehandlereForReservasjon<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereForReservasjon>>,
 	TError = ErrorType<void>,
@@ -2128,10 +2273,7 @@ export function useHentSaksbehandlereForReservasjon<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent saksbehandlere reservasjonen kan flyttes til
- */
-
+/** @summary Hent saksbehandlere reservasjonen kan flyttes til */
 export function useHentSaksbehandlereForReservasjon<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereForReservasjon>>,
 	TError = ErrorType<void>,
@@ -2202,6 +2344,7 @@ export const getHentAktivReservasjonQueryOptions = <
 export type HentAktivReservasjonQueryResult = NonNullable<Awaited<ReturnType<typeof hentAktivReservasjon>>>;
 export type HentAktivReservasjonQueryError = ErrorType<void>;
 
+/** @summary Hent aktiv reservasjon */
 export function useHentAktivReservasjon<
 	TData = Awaited<ReturnType<typeof hentAktivReservasjon>>,
 	TError = ErrorType<void>,
@@ -2222,6 +2365,7 @@ export function useHentAktivReservasjon<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent aktiv reservasjon */
 export function useHentAktivReservasjon<
 	TData = Awaited<ReturnType<typeof hentAktivReservasjon>>,
 	TError = ErrorType<void>,
@@ -2242,6 +2386,7 @@ export function useHentAktivReservasjon<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent aktiv reservasjon */
 export function useHentAktivReservasjon<
 	TData = Awaited<ReturnType<typeof hentAktivReservasjon>>,
 	TError = ErrorType<void>,
@@ -2254,10 +2399,7 @@ export function useHentAktivReservasjon<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent aktiv reservasjon
- */
-
+/** @summary Hent aktiv reservasjon */
 export function useHentAktivReservasjon<
 	TData = Awaited<ReturnType<typeof hentAktivReservasjon>>,
 	TError = ErrorType<void>,
@@ -2325,6 +2467,10 @@ export const getHentSisteOppgaverQueryOptions = <
 export type HentSisteOppgaverQueryResult = NonNullable<Awaited<ReturnType<typeof hentSisteOppgaver>>>;
 export type HentSisteOppgaverQueryError = ErrorType<void>;
 
+/**
+ * Henter de siste 10 oppgavene innlogget bruker har besøkt.
+ * @summary Hent sist besøkte oppgaver
+ */
 export function useHentSisteOppgaver<TData = Awaited<ReturnType<typeof hentSisteOppgaver>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options: {
@@ -2341,6 +2487,10 @@ export function useHentSisteOppgaver<TData = Awaited<ReturnType<typeof hentSiste
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Henter de siste 10 oppgavene innlogget bruker har besøkt.
+ * @summary Hent sist besøkte oppgaver
+ */
 export function useHentSisteOppgaver<TData = Awaited<ReturnType<typeof hentSisteOppgaver>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -2357,6 +2507,10 @@ export function useHentSisteOppgaver<TData = Awaited<ReturnType<typeof hentSiste
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Henter de siste 10 oppgavene innlogget bruker har besøkt.
+ * @summary Hent sist besøkte oppgaver
+ */
 export function useHentSisteOppgaver<TData = Awaited<ReturnType<typeof hentSisteOppgaver>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -2366,9 +2520,9 @@ export function useHentSisteOppgaver<TData = Awaited<ReturnType<typeof hentSiste
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
+ * Henter de siste 10 oppgavene innlogget bruker har besøkt.
  * @summary Hent sist besøkte oppgaver
  */
-
 export function useHentSisteOppgaver<TData = Awaited<ReturnType<typeof hentSisteOppgaver>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -2449,6 +2603,7 @@ export type LagreSisteOppgaveMutationError = ErrorType<void>;
 export type LagreSisteOppgaveMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<OppgaveNokkelDto> };
 
 /**
+ * Legger en oppgave øverst i listen over oppgaver innlogget bruker har besøkt. Eldste oppgave slettes når listen er full.
  * @summary Lagre sist besøkte oppgave
  */
 export const useLagreSisteOppgave = <TError = ErrorType<void>, TContext = unknown>(
@@ -2524,6 +2679,10 @@ export type HentSaksbehandlerNøkkeltallQueryResult = NonNullable<
 >;
 export type HentSaksbehandlerNøkkeltallQueryError = ErrorType<void>;
 
+/**
+ * Gruppene varierer per område. Responsen inneholder tilgjengelige grupper, datokolonner og seriene Nye og Ferdigstilte.
+ * @summary Hent nye og ferdigstilte oppgaver de siste sju dagene
+ */
 export function useHentSaksbehandlerNøkkeltall<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlerNøkkeltall>>,
 	TError = ErrorType<void>,
@@ -2544,6 +2703,10 @@ export function useHentSaksbehandlerNøkkeltall<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Gruppene varierer per område. Responsen inneholder tilgjengelige grupper, datokolonner og seriene Nye og Ferdigstilte.
+ * @summary Hent nye og ferdigstilte oppgaver de siste sju dagene
+ */
 export function useHentSaksbehandlerNøkkeltall<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlerNøkkeltall>>,
 	TError = ErrorType<void>,
@@ -2564,6 +2727,10 @@ export function useHentSaksbehandlerNøkkeltall<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Gruppene varierer per område. Responsen inneholder tilgjengelige grupper, datokolonner og seriene Nye og Ferdigstilte.
+ * @summary Hent nye og ferdigstilte oppgaver de siste sju dagene
+ */
 export function useHentSaksbehandlerNøkkeltall<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlerNøkkeltall>>,
 	TError = ErrorType<void>,
@@ -2577,9 +2744,9 @@ export function useHentSaksbehandlerNøkkeltall<
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
+ * Gruppene varierer per område. Responsen inneholder tilgjengelige grupper, datokolonner og seriene Nye og Ferdigstilte.
  * @summary Hent nye og ferdigstilte oppgaver de siste sju dagene
  */
-
 export function useHentSaksbehandlerNøkkeltall<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlerNøkkeltall>>,
 	TError = ErrorType<void>,
@@ -2648,6 +2815,7 @@ export type HentSaksbehandlereForAdministrasjonQueryResult = NonNullable<
 >;
 export type HentSaksbehandlereForAdministrasjonQueryError = ErrorType<void>;
 
+/** @summary Hent saksbehandlere */
 export function useHentSaksbehandlereForAdministrasjon<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereForAdministrasjon>>,
 	TError = ErrorType<void>,
@@ -2667,6 +2835,7 @@ export function useHentSaksbehandlereForAdministrasjon<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent saksbehandlere */
 export function useHentSaksbehandlereForAdministrasjon<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereForAdministrasjon>>,
 	TError = ErrorType<void>,
@@ -2686,6 +2855,7 @@ export function useHentSaksbehandlereForAdministrasjon<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent saksbehandlere */
 export function useHentSaksbehandlereForAdministrasjon<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereForAdministrasjon>>,
 	TError = ErrorType<void>,
@@ -2697,10 +2867,7 @@ export function useHentSaksbehandlereForAdministrasjon<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent saksbehandlere
- */
-
+/** @summary Hent saksbehandlere */
 export function useHentSaksbehandlereForAdministrasjon<
 	TData = Awaited<ReturnType<typeof hentSaksbehandlereForAdministrasjon>>,
 	TError = ErrorType<void>,
@@ -2782,9 +2949,7 @@ export type LeggTilSaksbehandlerMutationBody = BodyType<EpostDto> | undefined;
 export type LeggTilSaksbehandlerMutationError = ErrorType<void>;
 export type LeggTilSaksbehandlerMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<EpostDto> };
 
-/**
- * @summary Legg til saksbehandler
- */
+/** @summary Legg til saksbehandler */
 export const useLeggTilSaksbehandler = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -2868,9 +3033,7 @@ export type SlettSaksbehandlerMedEpostMutationBody = BodyType<EpostDto> | undefi
 export type SlettSaksbehandlerMedEpostMutationError = ErrorType<void>;
 export type SlettSaksbehandlerMedEpostMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<EpostDto> };
 
-/**
- * @summary Slett saksbehandler med e-post
- */
+/** @summary Slett saksbehandler med e-post */
 export const useSlettSaksbehandlerMedEpost = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -2950,9 +3113,7 @@ export type SlettSaksbehandlerMedIdMutationResult = NonNullable<Awaited<ReturnTy
 export type SlettSaksbehandlerMedIdMutationError = ErrorType<void>;
 export type SlettSaksbehandlerMedIdMutationVariables = { omrade: OmradeUrlSegment; id: number };
 
-/**
- * @summary Slett saksbehandler med id
- */
+/** @summary Slett saksbehandler med id */
 export const useSlettSaksbehandlerMedId = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -3020,6 +3181,7 @@ export type HentAlleAktiveReservasjonerQueryResult = NonNullable<
 >;
 export type HentAlleAktiveReservasjonerQueryError = ErrorType<void>;
 
+/** @summary Hent alle aktive reservasjoner */
 export function useHentAlleAktiveReservasjoner<
 	TData = Awaited<ReturnType<typeof hentAlleAktiveReservasjoner>>,
 	TError = ErrorType<void>,
@@ -3039,6 +3201,7 @@ export function useHentAlleAktiveReservasjoner<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent alle aktive reservasjoner */
 export function useHentAlleAktiveReservasjoner<
 	TData = Awaited<ReturnType<typeof hentAlleAktiveReservasjoner>>,
 	TError = ErrorType<void>,
@@ -3058,6 +3221,7 @@ export function useHentAlleAktiveReservasjoner<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent alle aktive reservasjoner */
 export function useHentAlleAktiveReservasjoner<
 	TData = Awaited<ReturnType<typeof hentAlleAktiveReservasjoner>>,
 	TError = ErrorType<void>,
@@ -3069,10 +3233,7 @@ export function useHentAlleAktiveReservasjoner<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent alle aktive reservasjoner
- */
-
+/** @summary Hent alle aktive reservasjoner */
 export function useHentAlleAktiveReservasjoner<
 	TData = Awaited<ReturnType<typeof hentAlleAktiveReservasjoner>>,
 	TError = ErrorType<void>,
@@ -3140,6 +3301,7 @@ export type HentAlleOppgavekoerForAvdelingslederQueryResult = NonNullable<
 >;
 export type HentAlleOppgavekoerForAvdelingslederQueryError = ErrorType<void>;
 
+/** @summary Hent alle oppgavekøer */
 export function useHentAlleOppgavekoerForAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentAlleOppgavekoerForAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -3159,6 +3321,7 @@ export function useHentAlleOppgavekoerForAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent alle oppgavekøer */
 export function useHentAlleOppgavekoerForAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentAlleOppgavekoerForAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -3178,6 +3341,7 @@ export function useHentAlleOppgavekoerForAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent alle oppgavekøer */
 export function useHentAlleOppgavekoerForAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentAlleOppgavekoerForAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -3189,10 +3353,7 @@ export function useHentAlleOppgavekoerForAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent alle oppgavekøer
- */
-
+/** @summary Hent alle oppgavekøer */
 export function useHentAlleOppgavekoerForAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentAlleOppgavekoerForAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -3279,9 +3440,7 @@ export type EndreOppgavekoSomAvdelingslederMutationBody = BodyType<OppgaveKo>;
 export type EndreOppgavekoSomAvdelingslederMutationError = ErrorType<void>;
 export type EndreOppgavekoSomAvdelingslederMutationVariables = { omrade: OmradeUrlSegment; data: BodyType<OppgaveKo> };
 
-/**
- * @summary Endre oppgavekø
- */
+/** @summary Endre oppgavekø */
 export const useEndreOppgavekoSomAvdelingsleder = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -3371,9 +3530,7 @@ export type KopierOppgavekoSomAvdelingslederMutationVariables = {
 	data: BodyType<KopierOppgaveKoDto>;
 };
 
-/**
- * @summary Kopier oppgavekø
- */
+/** @summary Kopier oppgavekø */
 export const useKopierOppgavekoSomAvdelingsleder = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -3444,6 +3601,7 @@ export type HentAlleSaksbehandlereForOppgavekoadministrasjonQueryResult = NonNul
 >;
 export type HentAlleSaksbehandlereForOppgavekoadministrasjonQueryError = ErrorType<void>;
 
+/** @summary Hent alle saksbehandlere */
 export function useHentAlleSaksbehandlereForOppgavekoadministrasjon<
 	TData = Awaited<ReturnType<typeof hentAlleSaksbehandlereForOppgavekoadministrasjon>>,
 	TError = ErrorType<void>,
@@ -3465,6 +3623,7 @@ export function useHentAlleSaksbehandlereForOppgavekoadministrasjon<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent alle saksbehandlere */
 export function useHentAlleSaksbehandlereForOppgavekoadministrasjon<
 	TData = Awaited<ReturnType<typeof hentAlleSaksbehandlereForOppgavekoadministrasjon>>,
 	TError = ErrorType<void>,
@@ -3486,6 +3645,7 @@ export function useHentAlleSaksbehandlereForOppgavekoadministrasjon<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent alle saksbehandlere */
 export function useHentAlleSaksbehandlereForOppgavekoadministrasjon<
 	TData = Awaited<ReturnType<typeof hentAlleSaksbehandlereForOppgavekoadministrasjon>>,
 	TError = ErrorType<void>,
@@ -3499,10 +3659,7 @@ export function useHentAlleSaksbehandlereForOppgavekoadministrasjon<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent alle saksbehandlere
- */
-
+/** @summary Hent alle saksbehandlere */
 export function useHentAlleSaksbehandlereForOppgavekoadministrasjon<
 	TData = Awaited<ReturnType<typeof hentAlleSaksbehandlereForOppgavekoadministrasjon>>,
 	TError = ErrorType<void>,
@@ -3594,9 +3751,7 @@ export type OpprettOppgavekoSomAvdelingslederMutationVariables = {
 	data: BodyType<OpprettOppgaveKoDto>;
 };
 
-/**
- * @summary Opprett oppgavekø
- */
+/** @summary Opprett oppgavekø */
 export const useOpprettOppgavekoSomAvdelingsleder = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -3669,6 +3824,7 @@ export type HentOppgavekoSomAvdelingslederQueryResult = NonNullable<
 >;
 export type HentOppgavekoSomAvdelingslederQueryError = ErrorType<void>;
 
+/** @summary Hent oppgavekø */
 export function useHentOppgavekoSomAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentOppgavekoSomAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -3689,6 +3845,7 @@ export function useHentOppgavekoSomAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgavekø */
 export function useHentOppgavekoSomAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentOppgavekoSomAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -3709,6 +3866,7 @@ export function useHentOppgavekoSomAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgavekø */
 export function useHentOppgavekoSomAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentOppgavekoSomAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -3721,10 +3879,7 @@ export function useHentOppgavekoSomAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent oppgavekø
- */
-
+/** @summary Hent oppgavekø */
 export function useHentOppgavekoSomAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentOppgavekoSomAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -3806,9 +3961,7 @@ export type SlettOppgavekoSomAvdelingslederMutationResult = NonNullable<
 export type SlettOppgavekoSomAvdelingslederMutationError = ErrorType<void>;
 export type SlettOppgavekoSomAvdelingslederMutationVariables = { omrade: OmradeUrlSegment; id: number };
 
-/**
- * @summary Slett oppgavekø
- */
+/** @summary Slett oppgavekø */
 export const useSlettOppgavekoSomAvdelingsleder = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -3881,6 +4034,7 @@ export type HentAntallOppgaverIAvdelingslederkoQueryResult = NonNullable<
 >;
 export type HentAntallOppgaverIAvdelingslederkoQueryError = ErrorType<void>;
 
+/** @summary Hent antall oppgaver */
 export function useHentAntallOppgaverIAvdelingslederko<
 	TData = Awaited<ReturnType<typeof hentAntallOppgaverIAvdelingslederko>>,
 	TError = ErrorType<void>,
@@ -3901,6 +4055,7 @@ export function useHentAntallOppgaverIAvdelingslederko<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent antall oppgaver */
 export function useHentAntallOppgaverIAvdelingslederko<
 	TData = Awaited<ReturnType<typeof hentAntallOppgaverIAvdelingslederko>>,
 	TError = ErrorType<void>,
@@ -3921,6 +4076,7 @@ export function useHentAntallOppgaverIAvdelingslederko<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent antall oppgaver */
 export function useHentAntallOppgaverIAvdelingslederko<
 	TData = Awaited<ReturnType<typeof hentAntallOppgaverIAvdelingslederko>>,
 	TError = ErrorType<void>,
@@ -3933,10 +4089,7 @@ export function useHentAntallOppgaverIAvdelingslederko<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent antall oppgaver
- */
-
+/** @summary Hent antall oppgaver */
 export function useHentAntallOppgaverIAvdelingslederko<
 	TData = Awaited<ReturnType<typeof hentAntallOppgaverIAvdelingslederko>>,
 	TError = ErrorType<void>,
@@ -4022,6 +4175,7 @@ export type HentOppgavekoerForSaksbehandlerSomAvdelingslederQueryResult = NonNul
 >;
 export type HentOppgavekoerForSaksbehandlerSomAvdelingslederQueryError = ErrorType<void>;
 
+/** @summary Hent oppgavekøer for en gitt saksbehandler */
 export function useHentOppgavekoerForSaksbehandlerSomAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentOppgavekoerForSaksbehandlerSomAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -4044,6 +4198,7 @@ export function useHentOppgavekoerForSaksbehandlerSomAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgavekøer for en gitt saksbehandler */
 export function useHentOppgavekoerForSaksbehandlerSomAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentOppgavekoerForSaksbehandlerSomAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -4066,6 +4221,7 @@ export function useHentOppgavekoerForSaksbehandlerSomAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgavekøer for en gitt saksbehandler */
 export function useHentOppgavekoerForSaksbehandlerSomAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentOppgavekoerForSaksbehandlerSomAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -4080,10 +4236,7 @@ export function useHentOppgavekoerForSaksbehandlerSomAvdelingsleder<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent oppgavekøer for en gitt saksbehandler
- */
-
+/** @summary Hent oppgavekøer for en gitt saksbehandler */
 export function useHentOppgavekoerForSaksbehandlerSomAvdelingsleder<
 	TData = Awaited<ReturnType<typeof hentOppgavekoerForSaksbehandlerSomAvdelingsleder>>,
 	TError = ErrorType<void>,
@@ -4153,6 +4306,10 @@ export const getHentStatusfordelingQueryOptions = <
 export type HentStatusfordelingQueryResult = NonNullable<Awaited<ReturnType<typeof hentStatusfordeling>>>;
 export type HentStatusfordelingQueryError = ErrorType<void>;
 
+/**
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
+ * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
+ */
 export function useHentStatusfordeling<
 	TData = Awaited<ReturnType<typeof hentStatusfordeling>>,
 	TError = ErrorType<void>,
@@ -4172,6 +4329,10 @@ export function useHentStatusfordeling<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
+ * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
+ */
 export function useHentStatusfordeling<
 	TData = Awaited<ReturnType<typeof hentStatusfordeling>>,
 	TError = ErrorType<void>,
@@ -4191,6 +4352,10 @@ export function useHentStatusfordeling<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
+ * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
+ */
 export function useHentStatusfordeling<
 	TData = Awaited<ReturnType<typeof hentStatusfordeling>>,
 	TError = ErrorType<void>,
@@ -4203,9 +4368,9 @@ export function useHentStatusfordeling<
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
  * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
  */
-
 export function useHentStatusfordeling<
 	TData = Awaited<ReturnType<typeof hentStatusfordeling>>,
 	TError = ErrorType<void>,
@@ -4272,6 +4437,10 @@ export const getHentInngangOgFerdigstilteQueryOptions = <
 export type HentInngangOgFerdigstilteQueryResult = NonNullable<Awaited<ReturnType<typeof hentInngangOgFerdigstilte>>>;
 export type HentInngangOgFerdigstilteQueryError = ErrorType<void>;
 
+/**
+ * Antall mottatte og ferdigstilte oppgaver i dag og siste én, to og fire uker. Grupper varierer per område. Aktivitetspenger har ikke manuelt/automatisk-fordeling.
+ * @summary Hent inngang og ferdigstilte, tidligere kalt dagens tall
+ */
 export function useHentInngangOgFerdigstilte<
 	TData = Awaited<ReturnType<typeof hentInngangOgFerdigstilte>>,
 	TError = ErrorType<void>,
@@ -4291,6 +4460,10 @@ export function useHentInngangOgFerdigstilte<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Antall mottatte og ferdigstilte oppgaver i dag og siste én, to og fire uker. Grupper varierer per område. Aktivitetspenger har ikke manuelt/automatisk-fordeling.
+ * @summary Hent inngang og ferdigstilte, tidligere kalt dagens tall
+ */
 export function useHentInngangOgFerdigstilte<
 	TData = Awaited<ReturnType<typeof hentInngangOgFerdigstilte>>,
 	TError = ErrorType<void>,
@@ -4310,6 +4483,10 @@ export function useHentInngangOgFerdigstilte<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Antall mottatte og ferdigstilte oppgaver i dag og siste én, to og fire uker. Grupper varierer per område. Aktivitetspenger har ikke manuelt/automatisk-fordeling.
+ * @summary Hent inngang og ferdigstilte, tidligere kalt dagens tall
+ */
 export function useHentInngangOgFerdigstilte<
 	TData = Awaited<ReturnType<typeof hentInngangOgFerdigstilte>>,
 	TError = ErrorType<void>,
@@ -4322,9 +4499,9 @@ export function useHentInngangOgFerdigstilte<
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
+ * Antall mottatte og ferdigstilte oppgaver i dag og siste én, to og fire uker. Grupper varierer per område. Aktivitetspenger har ikke manuelt/automatisk-fordeling.
  * @summary Hent inngang og ferdigstilte, tidligere kalt dagens tall
  */
-
 export function useHentInngangOgFerdigstilte<
 	TData = Awaited<ReturnType<typeof hentInngangOgFerdigstilte>>,
 	TError = ErrorType<void>,
@@ -4404,6 +4581,10 @@ export const getHentFerdigstiltePerEnhetQueryOptions = <
 export type HentFerdigstiltePerEnhetQueryResult = NonNullable<Awaited<ReturnType<typeof hentFerdigstiltePerEnhet>>>;
 export type HentFerdigstiltePerEnhetQueryError = ErrorType<void>;
 
+/**
+ * Støttes foreløpig bare for K9.
+ * @summary Hent antall ferdigstilte behandlinger per enhet
+ */
 export function useHentFerdigstiltePerEnhet<
 	TData = Awaited<ReturnType<typeof hentFerdigstiltePerEnhet>>,
 	TError = ErrorType<void>,
@@ -4424,6 +4605,10 @@ export function useHentFerdigstiltePerEnhet<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Støttes foreløpig bare for K9.
+ * @summary Hent antall ferdigstilte behandlinger per enhet
+ */
 export function useHentFerdigstiltePerEnhet<
 	TData = Awaited<ReturnType<typeof hentFerdigstiltePerEnhet>>,
 	TError = ErrorType<void>,
@@ -4444,6 +4629,10 @@ export function useHentFerdigstiltePerEnhet<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Støttes foreløpig bare for K9.
+ * @summary Hent antall ferdigstilte behandlinger per enhet
+ */
 export function useHentFerdigstiltePerEnhet<
 	TData = Awaited<ReturnType<typeof hentFerdigstiltePerEnhet>>,
 	TError = ErrorType<void>,
@@ -4457,9 +4646,9 @@ export function useHentFerdigstiltePerEnhet<
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
+ * Støttes foreløpig bare for K9.
  * @summary Hent antall ferdigstilte behandlinger per enhet
  */
-
 export function useHentFerdigstiltePerEnhet<
 	TData = Awaited<ReturnType<typeof hentFerdigstiltePerEnhet>>,
 	TError = ErrorType<void>,
@@ -4526,6 +4715,7 @@ export const getHentLagredeSokQueryOptions = <
 export type HentLagredeSokQueryResult = NonNullable<Awaited<ReturnType<typeof hentLagredeSok>>>;
 export type HentLagredeSokQueryError = ErrorType<void>;
 
+/** @summary Hent lagrede søk */
 export function useHentLagredeSok<TData = Awaited<ReturnType<typeof hentLagredeSok>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options: {
@@ -4542,6 +4732,7 @@ export function useHentLagredeSok<TData = Awaited<ReturnType<typeof hentLagredeS
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent lagrede søk */
 export function useHentLagredeSok<TData = Awaited<ReturnType<typeof hentLagredeSok>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -4558,6 +4749,7 @@ export function useHentLagredeSok<TData = Awaited<ReturnType<typeof hentLagredeS
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent lagrede søk */
 export function useHentLagredeSok<TData = Awaited<ReturnType<typeof hentLagredeSok>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -4566,10 +4758,7 @@ export function useHentLagredeSok<TData = Awaited<ReturnType<typeof hentLagredeS
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent lagrede søk
- */
-
+/** @summary Hent lagrede søk */
 export function useHentLagredeSok<TData = Awaited<ReturnType<typeof hentLagredeSok>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -4637,6 +4826,7 @@ export const getHentLagretSokQueryOptions = <
 export type HentLagretSokQueryResult = NonNullable<Awaited<ReturnType<typeof hentLagretSok>>>;
 export type HentLagretSokQueryError = ErrorType<void>;
 
+/** @summary Hent lagret søk */
 export function useHentLagretSok<TData = Awaited<ReturnType<typeof hentLagretSok>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	id: number,
@@ -4654,6 +4844,7 @@ export function useHentLagretSok<TData = Awaited<ReturnType<typeof hentLagretSok
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent lagret søk */
 export function useHentLagretSok<TData = Awaited<ReturnType<typeof hentLagretSok>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	id: number,
@@ -4671,6 +4862,7 @@ export function useHentLagretSok<TData = Awaited<ReturnType<typeof hentLagretSok
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent lagret søk */
 export function useHentLagretSok<TData = Awaited<ReturnType<typeof hentLagretSok>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	id: number,
@@ -4680,10 +4872,7 @@ export function useHentLagretSok<TData = Awaited<ReturnType<typeof hentLagretSok
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent lagret søk
- */
-
+/** @summary Hent lagret søk */
 export function useHentLagretSok<TData = Awaited<ReturnType<typeof hentLagretSok>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	id: number,
@@ -4752,6 +4941,7 @@ export const getHentAntallForLagretSokQueryOptions = <
 export type HentAntallForLagretSokQueryResult = NonNullable<Awaited<ReturnType<typeof hentAntallForLagretSok>>>;
 export type HentAntallForLagretSokQueryError = ErrorType<void>;
 
+/** @summary Hent antall oppgaver for lagret søk */
 export function useHentAntallForLagretSok<
 	TData = Awaited<ReturnType<typeof hentAntallForLagretSok>>,
 	TError = ErrorType<void>,
@@ -4772,6 +4962,7 @@ export function useHentAntallForLagretSok<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent antall oppgaver for lagret søk */
 export function useHentAntallForLagretSok<
 	TData = Awaited<ReturnType<typeof hentAntallForLagretSok>>,
 	TError = ErrorType<void>,
@@ -4792,6 +4983,7 @@ export function useHentAntallForLagretSok<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent antall oppgaver for lagret søk */
 export function useHentAntallForLagretSok<
 	TData = Awaited<ReturnType<typeof hentAntallForLagretSok>>,
 	TError = ErrorType<void>,
@@ -4804,10 +4996,7 @@ export function useHentAntallForLagretSok<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent antall oppgaver for lagret søk
- */
-
+/** @summary Hent antall oppgaver for lagret søk */
 export function useHentAntallForLagretSok<
 	TData = Awaited<ReturnType<typeof hentAntallForLagretSok>>,
 	TError = ErrorType<void>,
@@ -4874,6 +5063,7 @@ export const getHentStandardOppgaveQueryQueryOptions = <
 export type HentStandardOppgaveQueryQueryResult = NonNullable<Awaited<ReturnType<typeof hentStandardOppgaveQuery>>>;
 export type HentStandardOppgaveQueryQueryError = ErrorType<void>;
 
+/** @summary Hent standardspørring */
 export function useHentStandardOppgaveQuery<
 	TData = Awaited<ReturnType<typeof hentStandardOppgaveQuery>>,
 	TError = ErrorType<void>,
@@ -4893,6 +5083,7 @@ export function useHentStandardOppgaveQuery<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent standardspørring */
 export function useHentStandardOppgaveQuery<
 	TData = Awaited<ReturnType<typeof hentStandardOppgaveQuery>>,
 	TError = ErrorType<void>,
@@ -4912,6 +5103,7 @@ export function useHentStandardOppgaveQuery<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent standardspørring */
 export function useHentStandardOppgaveQuery<
 	TData = Awaited<ReturnType<typeof hentStandardOppgaveQuery>>,
 	TError = ErrorType<void>,
@@ -4923,10 +5115,7 @@ export function useHentStandardOppgaveQuery<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent standardspørring
- */
-
+/** @summary Hent standardspørring */
 export function useHentStandardOppgaveQuery<
 	TData = Awaited<ReturnType<typeof hentStandardOppgaveQuery>>,
 	TError = ErrorType<void>,
@@ -5008,9 +5197,7 @@ export type OpprettLagretSokMutationBody = BodyType<NyttLagretSokRequest> | unde
 export type OpprettLagretSokMutationError = ErrorType<void>;
 export type OpprettLagretSokMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<NyttLagretSokRequest> };
 
-/**
- * @summary Opprett lagret søk
- */
+/** @summary Opprett lagret søk */
 export const useOpprettLagretSok = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -5096,9 +5283,7 @@ export type EndreLagretSokMutationVariables = {
 	data?: BodyType<EndreLagretSokRequest>;
 };
 
-/**
- * @summary Endre lagret søk
- */
+/** @summary Endre lagret søk */
 export const useEndreLagretSok = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -5179,9 +5364,7 @@ export type KopierLagretSokMutationVariables = {
 	data?: BodyType<KopierLagretSokRequest>;
 };
 
-/**
- * @summary Kopier lagret søk
- */
+/** @summary Kopier lagret søk */
 export const useKopierLagretSok = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -5256,9 +5439,7 @@ export type SlettLagretSokMutationResult = NonNullable<Awaited<ReturnType<typeof
 export type SlettLagretSokMutationError = ErrorType<void>;
 export type SlettLagretSokMutationVariables = { omrade: OmradeUrlSegment; id: number };
 
-/**
- * @summary Slett lagret søk
- */
+/** @summary Slett lagret søk */
 export const useSlettLagretSok = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -5316,6 +5497,7 @@ export const getHentUttrekkQueryOptions = <TData = Awaited<ReturnType<typeof hen
 export type HentUttrekkQueryResult = NonNullable<Awaited<ReturnType<typeof hentUttrekk>>>;
 export type HentUttrekkQueryError = ErrorType<void>;
 
+/** @summary Hent uttrekk */
 export function useHentUttrekk<TData = Awaited<ReturnType<typeof hentUttrekk>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options: {
@@ -5332,6 +5514,7 @@ export function useHentUttrekk<TData = Awaited<ReturnType<typeof hentUttrekk>>, 
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent uttrekk */
 export function useHentUttrekk<TData = Awaited<ReturnType<typeof hentUttrekk>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -5348,6 +5531,7 @@ export function useHentUttrekk<TData = Awaited<ReturnType<typeof hentUttrekk>>, 
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent uttrekk */
 export function useHentUttrekk<TData = Awaited<ReturnType<typeof hentUttrekk>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -5356,10 +5540,7 @@ export function useHentUttrekk<TData = Awaited<ReturnType<typeof hentUttrekk>>, 
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent uttrekk
- */
-
+/** @summary Hent uttrekk */
 export function useHentUttrekk<TData = Awaited<ReturnType<typeof hentUttrekk>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -5427,6 +5608,7 @@ export const getHentUttrekkMedIdQueryOptions = <
 export type HentUttrekkMedIdQueryResult = NonNullable<Awaited<ReturnType<typeof hentUttrekkMedId>>>;
 export type HentUttrekkMedIdQueryError = ErrorType<void>;
 
+/** @summary Hent uttrekk */
 export function useHentUttrekkMedId<TData = Awaited<ReturnType<typeof hentUttrekkMedId>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	id: number,
@@ -5444,6 +5626,7 @@ export function useHentUttrekkMedId<TData = Awaited<ReturnType<typeof hentUttrek
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent uttrekk */
 export function useHentUttrekkMedId<TData = Awaited<ReturnType<typeof hentUttrekkMedId>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	id: number,
@@ -5461,6 +5644,7 @@ export function useHentUttrekkMedId<TData = Awaited<ReturnType<typeof hentUttrek
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent uttrekk */
 export function useHentUttrekkMedId<TData = Awaited<ReturnType<typeof hentUttrekkMedId>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	id: number,
@@ -5470,10 +5654,7 @@ export function useHentUttrekkMedId<TData = Awaited<ReturnType<typeof hentUttrek
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent uttrekk
- */
-
+/** @summary Hent uttrekk */
 export function useHentUttrekkMedId<TData = Awaited<ReturnType<typeof hentUttrekkMedId>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	id: number,
@@ -5552,9 +5733,7 @@ export type OpprettUttrekkMutationBody = BodyType<OpprettUttrekk> | undefined;
 export type OpprettUttrekkMutationError = ErrorType<void>;
 export type OpprettUttrekkMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<OpprettUttrekk> };
 
-/**
- * @summary Opprett uttrekk
- */
+/** @summary Opprett uttrekk */
 export const useOpprettUttrekk = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -5636,9 +5815,7 @@ export type EndreTittelPåUttrekkMutationVariables = {
 	data?: BodyType<EndreTittel>;
 };
 
-/**
- * @summary Endre tittel på uttrekk
- */
+/** @summary Endre tittel på uttrekk */
 export const useEndreTittelPåUttrekk = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -5708,9 +5885,7 @@ export type SlettUttrekkMutationResult = NonNullable<Awaited<ReturnType<typeof s
 export type SlettUttrekkMutationError = ErrorType<void>;
 export type SlettUttrekkMutationVariables = { omrade: OmradeUrlSegment; id: number };
 
-/**
- * @summary Slett uttrekk
- */
+/** @summary Slett uttrekk */
 export const useSlettUttrekk = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -5781,9 +5956,7 @@ export type SlettUttrekkForLagretSøkMutationResult = NonNullable<Awaited<Return
 export type SlettUttrekkForLagretSøkMutationError = ErrorType<void>;
 export type SlettUttrekkForLagretSøkMutationVariables = { omrade: OmradeUrlSegment; lagretSokId: number };
 
-/**
- * @summary Slett uttrekk for lagret søk
- */
+/** @summary Slett uttrekk for lagret søk */
 export const useSlettUttrekkForLagretSøk = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -5854,6 +6027,7 @@ export const getLastNedUttrekkSomCsvQueryOptions = <
 export type LastNedUttrekkSomCsvQueryResult = NonNullable<Awaited<ReturnType<typeof lastNedUttrekkSomCsv>>>;
 export type LastNedUttrekkSomCsvQueryError = ErrorType<void>;
 
+/** @summary Last ned uttrekk som CSV */
 export function useLastNedUttrekkSomCsv<
 	TData = Awaited<ReturnType<typeof lastNedUttrekkSomCsv>>,
 	TError = ErrorType<void>,
@@ -5874,6 +6048,7 @@ export function useLastNedUttrekkSomCsv<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Last ned uttrekk som CSV */
 export function useLastNedUttrekkSomCsv<
 	TData = Awaited<ReturnType<typeof lastNedUttrekkSomCsv>>,
 	TError = ErrorType<void>,
@@ -5894,6 +6069,7 @@ export function useLastNedUttrekkSomCsv<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Last ned uttrekk som CSV */
 export function useLastNedUttrekkSomCsv<
 	TData = Awaited<ReturnType<typeof lastNedUttrekkSomCsv>>,
 	TError = ErrorType<void>,
@@ -5906,10 +6082,7 @@ export function useLastNedUttrekkSomCsv<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Last ned uttrekk som CSV
- */
-
+/** @summary Last ned uttrekk som CSV */
 export function useLastNedUttrekkSomCsv<
 	TData = Awaited<ReturnType<typeof lastNedUttrekkSomCsv>>,
 	TError = ErrorType<void>,
@@ -5989,6 +6162,7 @@ export type HentUttrekksresultatSomJsonQueryResult = NonNullable<
 >;
 export type HentUttrekksresultatSomJsonQueryError = ErrorType<void>;
 
+/** @summary Hent uttrekksresultat som JSON */
 export function useHentUttrekksresultatSomJson<
 	TData = Awaited<ReturnType<typeof hentUttrekksresultatSomJson>>,
 	TError = ErrorType<void>,
@@ -6010,6 +6184,7 @@ export function useHentUttrekksresultatSomJson<
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent uttrekksresultat som JSON */
 export function useHentUttrekksresultatSomJson<
 	TData = Awaited<ReturnType<typeof hentUttrekksresultatSomJson>>,
 	TError = ErrorType<void>,
@@ -6031,6 +6206,7 @@ export function useHentUttrekksresultatSomJson<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent uttrekksresultat som JSON */
 export function useHentUttrekksresultatSomJson<
 	TData = Awaited<ReturnType<typeof hentUttrekksresultatSomJson>>,
 	TError = ErrorType<void>,
@@ -6044,10 +6220,7 @@ export function useHentUttrekksresultatSomJson<
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent uttrekksresultat som JSON
- */
-
+/** @summary Hent uttrekksresultat som JSON */
 export function useHentUttrekksresultatSomJson<
 	TData = Awaited<ReturnType<typeof hentUttrekksresultatSomJson>>,
 	TError = ErrorType<void>,
@@ -6133,9 +6306,7 @@ export type HentAntallOppgaverForQueryMutationBody = BodyType<OppgaveQuery> | un
 export type HentAntallOppgaverForQueryMutationError = ErrorType<void>;
 export type HentAntallOppgaverForQueryMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<OppgaveQuery> };
 
-/**
- * @summary Tell oppgaver for query
- */
+/** @summary Tell oppgaver for query */
 export const useHentAntallOppgaverForQuery = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -6217,9 +6388,7 @@ export type ValiderOppgaveQueryMutationBody = BodyType<OppgaveQuery> | undefined
 export type ValiderOppgaveQueryMutationError = ErrorType<void>;
 export type ValiderOppgaveQueryMutationVariables = { omrade: OmradeUrlSegment; data?: BodyType<OppgaveQuery> };
 
-/**
- * @summary Valider filtere i query
- */
+/** @summary Valider filtere i query */
 export const useValiderOppgaveQuery = <TError = ErrorType<void>, TContext = unknown>(
 	options?: {
 		mutation?: UseMutationOptions<
@@ -6285,6 +6454,7 @@ export const getHentOppgavefelterQueryOptions = <
 export type HentOppgavefelterQueryResult = NonNullable<Awaited<ReturnType<typeof hentOppgavefelter>>>;
 export type HentOppgavefelterQueryError = ErrorType<void>;
 
+/** @summary Hent oppgavefelter for området */
 export function useHentOppgavefelter<TData = Awaited<ReturnType<typeof hentOppgavefelter>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options: {
@@ -6301,6 +6471,7 @@ export function useHentOppgavefelter<TData = Awaited<ReturnType<typeof hentOppga
 	},
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgavefelter for området */
 export function useHentOppgavefelter<TData = Awaited<ReturnType<typeof hentOppgavefelter>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -6317,6 +6488,7 @@ export function useHentOppgavefelter<TData = Awaited<ReturnType<typeof hentOppga
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Hent oppgavefelter for området */
 export function useHentOppgavefelter<TData = Awaited<ReturnType<typeof hentOppgavefelter>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {
@@ -6325,10 +6497,7 @@ export function useHentOppgavefelter<TData = Awaited<ReturnType<typeof hentOppga
 	},
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Hent oppgavefelter for området
- */
-
+/** @summary Hent oppgavefelter for området */
 export function useHentOppgavefelter<TData = Awaited<ReturnType<typeof hentOppgavefelter>>, TError = ErrorType<void>>(
 	omrade: OmradeUrlSegment,
 	options?: {

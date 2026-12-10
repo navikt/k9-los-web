@@ -1,8 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
-	getHentOppgaverISaksbehandlerkoQueryKey,
-	hentOppgaverISaksbehandlerko,
+	getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryKey,
+	hentOppgaverISaksbehandlerkoMedSorteringskolonne,
 	useEndreReservasjoner,
 	useForlengReservasjon,
 	useHentAktivReservasjon,
@@ -17,7 +17,7 @@ import {
 	useReserverOppgave,
 	useReserverOppgaveForSaksbehandler,
 } from 'api/generated/los';
-import type { OppgaveKo } from 'api/generated/los.schemas';
+import type { OppgaveKo, OppgaverIKoDto, OppgaveSammendragDto } from 'api/generated/los.schemas';
 import { useInnloggetBruker } from 'fleromrade/api/innloggetBrukerQueries';
 import {
 	mutationResultat,
@@ -40,6 +40,11 @@ const køB = lagKø({ id: 2, tittel: 'Beta', beskrivelse: 'Andre kø' });
 const medKøer = (køer: OppgaveKo[]) => vi.mocked(useHentSaksbehandlersOppgavekoer).mockReturnValue(queryResultat(køer));
 
 const mutate = (mutasjon: never) => (mutasjon as { mutate: ReturnType<typeof vi.fn> }).mutate;
+const hentOppgaver = vi.mocked(hentOppgaverISaksbehandlerkoMedSorteringskolonne);
+const kørespons = (oppgaver: OppgaveSammendragDto[]): OppgaverIKoDto => ({
+	sorteringskolonne: { kode: 'frist', navn: 'Frist' },
+	oppgaver: oppgaver.map((oppgave) => ({ oppgave, sorteringsverdi: '2026-09-10T12:34:56' })),
+});
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -52,10 +57,10 @@ beforeEach(() => {
 	vi.mocked(useHentSaksbehandlereISaksbehandlerko).mockReturnValue(
 		queryResultat([{ id: 2, epost: 'lars@nav.no', navn: 'Saksbehandler Lars' }]),
 	);
-	vi.mocked(getHentOppgaverISaksbehandlerkoQueryKey).mockImplementation((område, id) => [
-		`/api/fleromrade/${område}/saksbehandler/oppgaveko/${id}/oppgaver-i-koen`,
+	vi.mocked(getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryKey).mockImplementation((område, id) => [
+		`/api/fleromrade/${område}/saksbehandler/oppgaveko/${id}/oppgaver-i-koen-med-sorteringskolonne`,
 	]);
-	vi.mocked(hentOppgaverISaksbehandlerko).mockResolvedValue([lagOppgaveSammendrag()]);
+	hentOppgaver.mockResolvedValue(kørespons([lagOppgaveSammendrag()]));
 	vi.mocked(useHentSaksbehandlereForReservasjon).mockReturnValue(
 		queryResultat([{ brukerIdent: 'Z167457', navn: 'Saksbehandler Lars' }]),
 	);
@@ -122,6 +127,7 @@ describe('KøPanel', () => {
 		renderMedOmråde(<KøPanel />);
 
 		expect(screen.getByText('Fant ingen oppgavekøer for deg.')).toBeInTheDocument();
+		expect(screen.getByRole('columnheader', { name: 'Oppgave opprettet' })).toBeInTheDocument();
 		const rad = screen.getByRole('row', { name: /ABC12/ });
 		expect(within(rad).getByRole('button', { name: 'Handlinger på reservasjonen' })).toBeVisible();
 	});
@@ -158,21 +164,15 @@ describe('KøPanel', () => {
 		const user = userEvent.setup();
 		renderMedOmråde(<KøPanel />);
 
-		expect(hentOppgaverISaksbehandlerko).not.toHaveBeenCalled();
+		expect(hentOppgaver).not.toHaveBeenCalled();
 
 		await user.click(screen.getByRole('button', { name: 'Neste oppgaver' }));
 
-		expect(hentOppgaverISaksbehandlerko).toHaveBeenCalledWith(
-			'akt',
-			1,
-			{ limit: 10, offset: 0 },
-			undefined,
-			expect.anything(),
-		);
+		expect(hentOppgaver).toHaveBeenCalledWith('akt', 1, { limit: 10, offset: 0 }, undefined, expect.anything());
 		expect(screen.queryByRole('button', { name: 'Velg oppgave ABC12' })).not.toBeInTheDocument();
 	});
 
-	it('viser neste oppgaver med samme kolonner og rekkefølge som reserverte oppgaver', async () => {
+	it('viser sorteringskolonnen fra køen i stedet for Oppgave opprettet', async () => {
 		const user = userEvent.setup();
 		renderMedOmråde(<KøPanel />);
 		await user.click(screen.getByRole('button', { name: 'Neste oppgaver' }));
@@ -182,14 +182,36 @@ describe('KøPanel', () => {
 			within(tabell)
 				.getAllByRole('columnheader')
 				.map((kolonne) => kolonne.textContent),
-		).toEqual(['Søker', 'Sak', 'Behandlingstype', 'Oppgave opprettet']);
-		const [søker, sak, behandlingstype, opprettet] = within(within(tabell).getAllByRole('row')[1]).getAllByRole('cell');
+		).toEqual(['Søker', 'Sak', 'Behandlingstype', 'Frist']);
+		const [søker, sak, behandlingstype, frist] = within(within(tabell).getAllByRole('row')[1]).getAllByRole('cell');
 		expect(søker).toHaveTextContent('Kari Nordmann');
 		expect(within(søker).getByRole('button', { name: 'Kopier fødselsnummer' })).toBeInTheDocument();
 		expect(sak).toHaveTextContent('ABC12 (2026)');
 		expect(within(sak).getByRole('button', { name: 'Kopier saksnummer' })).toBeInTheDocument();
 		expect(behandlingstype).toHaveTextContent('FørstegangsbehandlingAktivitetspenger');
-		expect(opprettet).toHaveTextContent('07.09.2026');
+		expect(frist).toHaveTextContent(/^10\.09\.2026$/);
+		expect(frist).toHaveAttribute('title', '10.09.2026 kl. 12:34:56');
+	});
+
+	it('viser en dato uten klokkeslett, en tallverdi som tekst og en manglende verdi som tom celle', async () => {
+		const oppgave = lagOppgaveSammendrag();
+		hentOppgaver.mockResolvedValue({
+			sorteringskolonne: { kode: 'sortering', navn: 'Sortering' },
+			oppgaver: ['2026-09-10', '2026', null].map((sorteringsverdi, i) => ({
+				oppgave: { ...oppgave, oppgaveNøkkel: { ...oppgave.oppgaveNøkkel, oppgaveEksternId: `oppgave-${i}` } },
+				sorteringsverdi,
+			})),
+		});
+		medKøer([lagKø({ frittValgAvOppgave: true })]);
+		renderMedOmråde(<KøPanel />);
+
+		const tabell = await screen.findByRole('table');
+		const celler = within(tabell)
+			.getAllByRole('row')
+			.slice(1)
+			.map((rad) => within(rad).getAllByRole('cell')[3]);
+		expect(celler.map((celle) => celle?.textContent)).toEqual(['10.09.2026', '2026', '']);
+		expect(celler.map((celle) => celle?.getAttribute('title'))).toEqual([null, null, null]);
 	});
 
 	it('viser lista automatisk og skjuler plukkeknappen når køen har fritt valg', async () => {
@@ -197,9 +219,25 @@ describe('KøPanel', () => {
 		renderMedOmråde(<KøPanel />);
 
 		await screen.findByRole('table');
-		expect(screen.getByRole('row', { name: /ABC12/ })).toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Gi meg neste oppgave i køen' })).not.toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: 'Neste oppgaver' })).toBeInTheDocument();
+	});
+
+	it.each([
+		{ sorteringskolonne: { kode: 'frist', navn: 'Frist' }, kolonnenavn: 'Frist', dato: '10.09.2026' },
+		{ sorteringskolonne: null, kolonnenavn: 'Oppgave opprettet', dato: '07.09.2026' },
+	])('viser $kolonnenavn før handlingene når køen har fritt valg', async ({ sorteringskolonne, kolonnenavn, dato }) => {
+		hentOppgaver.mockResolvedValue({ ...kørespons([lagOppgaveSammendrag()]), sorteringskolonne });
+		medKøer([lagKø({ frittValgAvOppgave: true })]);
+		renderMedOmråde(<KøPanel />);
+
+		const tabell = await screen.findByRole('table');
+		expect(within(tabell).getAllByRole('columnheader').at(-2)).toHaveTextContent(kolonnenavn);
+		const rad = within(tabell).getByRole('row', { name: /ABC12/ });
+		const celler = within(rad).getAllByRole('cell');
+		expect(celler.at(-2)).toHaveTextContent(dato);
+		const handlinger = within(rad).getByRole('button', { name: 'Handlinger på oppgave ABC12' });
+		expect(celler.at(-1)).toContainElement(handlinger);
 	});
 
 	it('viser Reserver og en handlingsmeny med to valg, uten å gjøre raden klikkbar', async () => {
@@ -222,7 +260,7 @@ describe('KøPanel', () => {
 		const henting = new Promise<void>((resolve) => {
 			fullførHenting = resolve;
 		});
-		vi.mocked(hentOppgaverISaksbehandlerko).mockReturnValueOnce(henting.then(() => [lagOppgaveSammendrag()]));
+		hentOppgaver.mockReturnValueOnce(henting.then(() => kørespons([lagOppgaveSammendrag()])));
 		medKøer([lagKø({ frittValgAvOppgave: true })]);
 		renderMedOmråde(<KøPanel />);
 
@@ -249,9 +287,7 @@ describe('KøPanel', () => {
 		const henting = new Promise<void>((resolve) => {
 			fullførHenting = resolve;
 		});
-		vi.mocked(hentOppgaverISaksbehandlerko).mockReturnValueOnce(
-			henting.then(() => [lagOppgaveSammendrag({ saksnummer: 'NY123' })]),
-		);
+		hentOppgaver.mockReturnValueOnce(henting.then(() => kørespons([lagOppgaveSammendrag({ saksnummer: 'NY123' })])));
 
 		const knapp = screen.getByRole('button', { name: 'Oppfrisk neste oppgaver og antall i kø' });
 		expect(knapp).toHaveAttribute('data-variant', 'tertiary');
@@ -267,7 +303,7 @@ describe('KøPanel', () => {
 		expect(await screen.findByRole('row', { name: /NY123/ })).toBeInTheDocument();
 		expect(knapp).toBeEnabled();
 		expect(screen.queryByRole('row', { name: /ABC12/ })).not.toBeInTheDocument();
-		expect(hentOppgaverISaksbehandlerko).toHaveBeenCalledTimes(2);
+		expect(hentOppgaver).toHaveBeenCalledTimes(2);
 	});
 
 	it('viser ikke oppfrisk-knappen for køer uten fritt valg', async () => {
@@ -293,9 +329,7 @@ describe('KøPanel', () => {
 
 	it('viser journalpost-id i menyen når oppgaven ikke har saksnummer', async () => {
 		const user = userEvent.setup();
-		vi.mocked(hentOppgaverISaksbehandlerko).mockResolvedValue([
-			lagOppgaveSammendrag({ saksnummer: null, journalpostId: '000111222' }),
-		]);
+		hentOppgaver.mockResolvedValue(kørespons([lagOppgaveSammendrag({ saksnummer: null, journalpostId: '000111222' })]));
 		medKøer([lagKø({ frittValgAvOppgave: true })]);
 		renderMedOmråde(<KøPanel />);
 
@@ -305,12 +339,14 @@ describe('KøPanel', () => {
 
 	it('viser køhandlinger uten å hente aktiv reservasjon, også når menyen åpnes igjen', async () => {
 		const user = userEvent.setup();
-		vi.mocked(hentOppgaverISaksbehandlerko).mockResolvedValue(
-			Array.from({ length: 10 }, (_, i) =>
-				lagOppgaveSammendrag({
-					saksnummer: `SAK${i}`,
-					oppgaveNøkkel: { ...lagOppgaveSammendrag().oppgaveNøkkel, oppgaveEksternId: `oppgave-${i}` },
-				}),
+		hentOppgaver.mockResolvedValue(
+			kørespons(
+				Array.from({ length: 10 }, (_, i) =>
+					lagOppgaveSammendrag({
+						saksnummer: `SAK${i}`,
+						oppgaveNøkkel: { ...lagOppgaveSammendrag().oppgaveNøkkel, oppgaveEksternId: `oppgave-${i}` },
+					}),
+				),
 			),
 		);
 		medKøer([lagKø({ frittValgAvOppgave: true })]);
@@ -410,7 +446,7 @@ describe('KøPanel', () => {
 	it('forteller om manglende lenke etter reservasjon', async () => {
 		const user = userEvent.setup();
 		const assign = stubNavigering();
-		vi.mocked(hentOppgaverISaksbehandlerko).mockResolvedValue([lagOppgaveSammendrag({ oppgavebehandlingsUrl: null })]);
+		hentOppgaver.mockResolvedValue(kørespons([lagOppgaveSammendrag({ oppgavebehandlingsUrl: null })]));
 		vi.mocked(useReserverOppgave).mockReturnValue(mutationSomLykkes({ erReservertAvInnloggetBruker: true }));
 		medKøer([lagKø({ frittValgAvOppgave: true })]);
 		renderMedOmråde(<KøPanel />);
@@ -598,13 +634,15 @@ describe('KøPanel', () => {
 
 	it('beholder lista og lar brukeren prøve igjen når neste side feiler', async () => {
 		const user = userEvent.setup();
-		vi.mocked(hentOppgaverISaksbehandlerko)
+		hentOppgaver
 			.mockResolvedValueOnce(
-				Array.from({ length: 10 }, (_, i) =>
-					lagOppgaveSammendrag({
-						saksnummer: i === 0 ? 'ABC12' : `SAK${i}`,
-						oppgaveNøkkel: { ...lagOppgaveSammendrag().oppgaveNøkkel, oppgaveEksternId: `oppgave-${i}` },
-					}),
+				kørespons(
+					Array.from({ length: 10 }, (_, i) =>
+						lagOppgaveSammendrag({
+							saksnummer: i === 0 ? 'ABC12' : `SAK${i}`,
+							oppgaveNøkkel: { ...lagOppgaveSammendrag().oppgaveNøkkel, oppgaveEksternId: `oppgave-${i}` },
+						}),
+					),
 				),
 			)
 			.mockRejectedValueOnce(new Error('Feil'));
@@ -614,15 +652,17 @@ describe('KøPanel', () => {
 		expect(await screen.findByText(/Kunne ikke hente de neste oppgavene/)).toBeInTheDocument();
 		expect(screen.getByRole('row', { name: /ABC12/ })).toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Prøv igjen' }));
-		await waitFor(() => expect(hentOppgaverISaksbehandlerko).toHaveBeenCalledTimes(3));
+		await waitFor(() => expect(hentOppgaver).toHaveBeenCalledTimes(3));
 	});
 
 	it.each([9, 10])('viser neste side bare når siste henting ga ti treff (antall=%i)', async (antall) => {
-		vi.mocked(hentOppgaverISaksbehandlerko).mockResolvedValue(
-			Array.from({ length: antall }, (_, i) =>
-				lagOppgaveSammendrag({
-					oppgaveNøkkel: { ...lagOppgaveSammendrag().oppgaveNøkkel, oppgaveEksternId: `oppgave-${i}` },
-				}),
+		hentOppgaver.mockResolvedValue(
+			kørespons(
+				Array.from({ length: antall }, (_, i) =>
+					lagOppgaveSammendrag({
+						oppgaveNøkkel: { ...lagOppgaveSammendrag().oppgaveNøkkel, oppgaveEksternId: `oppgave-${i}` },
+					}),
+				),
 			),
 		);
 		medKøer([lagKø({ frittValgAvOppgave: true })]);
@@ -643,8 +683,8 @@ describe('KøPanel', () => {
 				oppgaveNøkkel: { ...lagOppgaveSammendrag().oppgaveNøkkel, oppgaveEksternId: `oppgave-${i}` },
 			}),
 		);
-		vi.mocked(hentOppgaverISaksbehandlerko).mockImplementation(async (_område, _id, params) =>
-			oppgaver.slice(params.offset, params.offset + params.limit),
+		hentOppgaver.mockImplementation(async (_område, _id, params) =>
+			kørespons(oppgaver.slice(params.offset, params.offset + params.limit)),
 		);
 		vi.mocked(useHentAntallOppgaverUtenReserverteISaksbehandlerko).mockReturnValue(
 			queryResultat({ antallUtenReserverte: 30 }),
@@ -662,12 +702,6 @@ describe('KøPanel', () => {
 		expect(screen.getAllByRole('row')).toHaveLength(31);
 		await user.selectOptions(screen.getByRole('combobox', { name: 'Velg oppgavekø' }), 'Beta');
 		await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(11));
-		expect(hentOppgaverISaksbehandlerko).toHaveBeenLastCalledWith(
-			'akt',
-			2,
-			{ limit: 10, offset: 0 },
-			undefined,
-			expect.anything(),
-		);
+		expect(hentOppgaver).toHaveBeenLastCalledWith('akt', 2, { limit: 10, offset: 0 }, undefined, expect.anything());
 	});
 });
