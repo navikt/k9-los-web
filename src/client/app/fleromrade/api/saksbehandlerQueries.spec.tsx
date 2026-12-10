@@ -15,7 +15,7 @@ vi.mock('api/orvalMutator', async (importOriginal) => ({
 }));
 
 const antallUrl = '/api/fleromrade/akt/saksbehandler/oppgaveko/1/antall-uten-reserverte';
-const oppgaverUrl = '/api/fleromrade/akt/saksbehandler/oppgaveko/1/oppgaver-i-koen';
+const oppgaverUrl = '/api/fleromrade/akt/saksbehandler/oppgaveko/1/oppgaver-i-koen-med-sorteringskolonne';
 
 let antallIKø = 5;
 
@@ -23,7 +23,7 @@ const kallTil = (url: string) => vi.mocked(losClient).mock.calls.filter(([config
 
 const Oppgaver = () => {
 	const { data } = useOppgaverIKø(1);
-	return <OppgaveTabell oppgaver={data ?? []} visHandlinger />;
+	return data && <OppgaveTabell oppgaverIKø={data} visHandlinger />;
 };
 
 beforeEach(() => {
@@ -33,8 +33,8 @@ beforeEach(() => {
 		if (url === antallUrl) {
 			return { antallUtenReserverte: antallIKø } as never;
 		}
-		if (url === oppgaverUrl) {
-			return Array.from({ length: 10 }, () => lagOppgaveSammendrag()) as never;
+		if (url?.endsWith('/oppgaver-i-koen-med-sorteringskolonne')) {
+			return { oppgaver: Array.from({ length: 10 }, () => ({ oppgave: lagOppgaveSammendrag() })) } as never;
 		}
 		return {} as never;
 	});
@@ -55,7 +55,7 @@ describe('reserver og åpne fra køen', () => {
 			});
 			vi.mocked(losClient).mockImplementation(async ({ url, method }) => {
 				if (url === antallUrl) return { antallUtenReserverte: reservert ? 0 : 1 } as never;
-				if (url === oppgaverUrl) return (reservert ? [] : [lagOppgaveSammendrag()]) as never;
+				if (url === oppgaverUrl) return { oppgaver: reservert ? [] : [{ oppgave: lagOppgaveSammendrag() }] } as never;
 				if (url?.endsWith('/innlogget-bruker')) return innloggetBruker as never;
 				if (url?.endsWith('/aktiv-reservasjon')) return null as never;
 				if (url?.endsWith('/reservasjoner/reserver')) {
@@ -127,8 +127,9 @@ describe('useOppgaverIKø', () => {
 		const oppgave = lagOppgaveSammendrag();
 		vi.mocked(losClient).mockImplementation(async ({ url, params }) => {
 			if (url === antallUrl) return { antallUtenReserverte: antallIKø } as never;
-			if (url === oppgaverUrl)
-				return (params.offset === 0 ? Array.from({ length: 10 }, () => oppgave) : [oppgave]) as never;
+			if (url === oppgaverUrl) {
+				return { oppgaver: Array.from({ length: params.offset === 0 ? 10 : 1 }, () => ({ oppgave })) } as never;
+			}
 			return {} as never;
 		});
 		const { result } = renderHook(() => useOppgaverIKø(1), lagHookWrapper());
@@ -146,7 +147,7 @@ describe('useOppgaverIKø', () => {
 			{ limit: 10, offset: 0 },
 			{ limit: 10, offset: 10 },
 		]);
-		expect(result.current.data).toEqual([oppgave]);
+		expect(result.current.data?.oppgaver).toEqual([{ oppgave }]);
 		await waitFor(() => expect(result.current.hasNextPage).toBe(false));
 	});
 
@@ -154,7 +155,7 @@ describe('useOppgaverIKø', () => {
 		antallIKø = 100;
 		vi.mocked(losClient).mockImplementation(async ({ url }) => {
 			if (url === antallUrl) return { antallUtenReserverte: antallIKø } as never;
-			return Array.from({ length: antall }, () => lagOppgaveSammendrag()) as never;
+			return { oppgaver: Array.from({ length: antall }, () => ({ oppgave: lagOppgaveSammendrag() })) } as never;
 		});
 		const { result } = renderHook(() => useOppgaverIKø(1), lagHookWrapper());
 		await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -167,12 +168,12 @@ describe('useOppgaverIKø', () => {
 		antallIKø = 100;
 		vi.mocked(losClient).mockImplementation(async ({ url }) => {
 			if (url === antallUrl) return { antallUtenReserverte: antallIKø } as never;
-			return [] as never;
+			return { oppgaver: [] } as never;
 		});
 		const { result } = renderHook(() => useOppgaverIKø(1), lagHookWrapper());
 		await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-		expect(result.current.data).toEqual([]);
+		expect(result.current.data?.oppgaver).toEqual([]);
 		expect(result.current.hasNextPage).toBe(false);
 		await act(() => result.current.fetchNextPage());
 		expect(kallTil(oppgaverUrl)).toBe(1);

@@ -2,19 +2,21 @@ import { HastesakIkon } from 'sharedComponents/HastesakIkon';
 import KopierbarVerdi, { Kopieringsområde } from 'sharedComponents/KopierbarVerdi';
 import { ChevronRightIcon } from '@navikt/aksel-icons';
 import { Detail, InlineMessage, Table } from '@navikt/ds-react';
-import type { OppgaveSammendragDto } from 'api/generated/los.schemas';
+import type { OppgaveIKoDto, OppgaverIKoDto, OppgaveSammendragDto } from 'api/generated/los.schemas';
 import { type KeyboardEvent, type ReactElement, type ReactNode, useState } from 'react';
 import { idKolonneTittel } from 'saksbehandler/tabellvisning';
-import { dateFormat } from 'utils/dateUtils';
+import { dateFormat, dateTimeSecondsFormat } from 'utils/dateUtils';
 import OppgaveMeny from './OppgaveMeny';
 import styles from './oppgaveTabell.module.css';
 
-interface Props {
-	oppgaver: OppgaveSammendragDto[];
+type Props = (
+	| { oppgaver: OppgaveSammendragDto[]; oppgaverIKø?: never }
+	| { oppgaver?: never; oppgaverIKø: OppgaverIKoDto }
+) & {
 	visHandlinger?: boolean;
 	visBehandlingsstatus?: boolean;
 	onVelgOppgave?: (oppgave: OppgaveSammendragDto) => void;
-}
+};
 
 const Verdi = ({
 	kopierbar,
@@ -37,15 +39,34 @@ const Verdi = ({
 const Celle = ({ kopierbar, children }: { kopierbar: boolean; children: ReactElement<{ className?: string }> }) =>
 	kopierbar ? <Kopieringsområde>{children}</Kopieringsområde> : children;
 
-const OppgaveTabell = ({ oppgaver, visHandlinger = false, visBehandlingsstatus = false, onVelgOppgave }: Props) => {
-	const visHastesak = oppgaver.some((oppgave) => oppgave.hastesak);
+const Sorteringscelle = ({ verdi }: { verdi: string | null | undefined }) => {
+	const isoDato = verdi?.match(/^\d{4}-\d{2}-\d{2}($|[T ]\d{2}:\d{2})/);
+	if (!verdi || !isoDato || Number.isNaN(Date.parse(verdi))) {
+		return <Table.DataCell>{verdi}</Table.DataCell>;
+	}
+	return (
+		<Table.DataCell title={isoDato[1] ? dateTimeSecondsFormat(verdi) : undefined}>{dateFormat(verdi)}</Table.DataCell>
+	);
+};
+
+const OppgaveTabell = ({
+	oppgaver,
+	oppgaverIKø,
+	visHandlinger = false,
+	visBehandlingsstatus = false,
+	onVelgOppgave,
+}: Props) => {
+	const rader: OppgaveIKoDto[] = oppgaverIKø ? oppgaverIKø.oppgaver : oppgaver.map((oppgave) => ({ oppgave }));
+	const sammendrag = rader.map(({ oppgave }) => oppgave);
+	const visHastesak = sammendrag.some((oppgave) => oppgave.hastesak);
+	const sorteringskolonne = oppgaverIKø?.sorteringskolonne;
 	const [feilmelding, setFeilmelding] = useState<string>();
 	const klikkbarRad = !!onVelgOppgave;
 	const kopierbar = !klikkbarRad;
 
 	return (
 		<>
-			{oppgaver.length > 0 && (
+			{rader.length > 0 && (
 				<Table>
 					<Table.Header>
 						<Table.Row>
@@ -55,9 +76,9 @@ const OppgaveTabell = ({ oppgaver, visHandlinger = false, visBehandlingsstatus =
 								</Table.HeaderCell>
 							)}
 							<Table.HeaderCell scope="col">Søker</Table.HeaderCell>
-							<Table.HeaderCell scope="col">{idKolonneTittel(oppgaver)}</Table.HeaderCell>
+							<Table.HeaderCell scope="col">{idKolonneTittel(sammendrag)}</Table.HeaderCell>
 							<Table.HeaderCell scope="col">Behandlingstype</Table.HeaderCell>
-							<Table.HeaderCell scope="col">Oppgave opprettet</Table.HeaderCell>
+							<Table.HeaderCell scope="col">{sorteringskolonne?.navn ?? 'Oppgave opprettet'}</Table.HeaderCell>
 							{visBehandlingsstatus && <Table.HeaderCell scope="col">Behandlingsstatus</Table.HeaderCell>}
 							{visHandlinger && (
 								<Table.HeaderCell scope="col" align="right" className={styles.handlingskolonne}></Table.HeaderCell>
@@ -70,7 +91,7 @@ const OppgaveTabell = ({ oppgaver, visHandlinger = false, visBehandlingsstatus =
 						</Table.Row>
 					</Table.Header>
 					<Table.Body>
-						{oppgaver.map((oppgave) => {
+						{rader.map(({ oppgave, sorteringsverdi }) => {
 							const id = oppgave.saksnummer || oppgave.journalpostId;
 							const idNavn = oppgave.saksnummer ? 'saksnummer' : 'journalpost-id';
 							const radProps = klikkbarRad
@@ -128,9 +149,13 @@ const OppgaveTabell = ({ oppgaver, visHandlinger = false, visBehandlingsstatus =
 											</>
 										)}
 									</Table.DataCell>
-									<Table.DataCell>
-										{oppgave.opprettetTidspunkt && dateFormat(oppgave.opprettetTidspunkt)}
-									</Table.DataCell>
+									{sorteringskolonne ? (
+										<Sorteringscelle verdi={sorteringsverdi} />
+									) : (
+										<Table.DataCell>
+											{oppgave.opprettetTidspunkt && dateFormat(oppgave.opprettetTidspunkt)}
+										</Table.DataCell>
+									)}
 									{visBehandlingsstatus && <Table.DataCell>{oppgave.behandlingsstatus?.navn}</Table.DataCell>}
 									{visHandlinger && (
 										<Table.DataCell align="right">

@@ -18,6 +18,7 @@ export type OmradeUrlSegment = (typeof OmradeUrlSegment)[keyof typeof OmradeUrlS
 export const OmradeUrlSegment = {
 	k9: 'k9',
 	akt: 'akt',
+	ung: 'ung',
 } as const;
 
 export interface Tilganger {
@@ -231,6 +232,17 @@ export interface OppgaveKo {
 	skjermet: boolean;
 	tittel: string;
 	versjon: number;
+}
+
+export interface OppgaveIKoDto {
+	oppgave: OppgaveSammendragDto;
+	/** @nullable */
+	sorteringsverdi?: string | null;
+}
+
+export interface OppgaverIKoDto {
+	oppgaver: OppgaveIKoDto[];
+	sorteringskolonne?: null | KodeOgNavnDto;
 }
 
 export interface SaksbehandlerForKolisteDto {
@@ -627,31 +639,28 @@ export interface Oppgavefelt {
 }
 
 export type HentOppgaverISaksbehandlerkoParams = {
-	/**
-	 * Maksimalt antall oppgaver. Standard er 10. Må være mellom 1 og 100.
-	 */
+	/** Maksimalt antall oppgaver. Standard er 10. Må være mellom 1 og 100. */
 	limit?: number;
-	/**
-	 * Antall oppgaver som hoppes over før tilgangsfiltrering. Standard er 0. Må være 0 eller større.
-	 */
+	/** Antall oppgaver som hoppes over før tilgangsfiltrering. Standard er 0. Må være 0 eller større. */
+	offset?: number;
+};
+
+export type HentOppgaverISaksbehandlerkoMedSorteringskolonneParams = {
+	/** Maksimalt antall oppgaver. Standard er 10. Må være mellom 1 og 100. */
+	limit?: number;
+	/** Antall oppgaver som hoppes over før tilgangsfiltrering. Standard er 0 eller større. */
 	offset?: number;
 };
 
 export type HentAktivReservasjonParams = {
-	/**
-	 * Oppgavens eksterne id
-	 */
+	/** Oppgavens eksterne id */
 	oppgaveEksternId: string;
-	/**
-	 * Oppgavetypens eksterne id
-	 */
+	/** Oppgavetypens eksterne id */
 	oppgaveTypeEksternId: string;
 };
 
 export type HentSaksbehandlerNøkkeltallParams = {
-	/**
-	 * Gruppekode fra responsens grupper. Standard ALLE.
-	 */
+	/** Gruppekode fra responsens grupper. Standard ALLE. */
 	gruppe?: string;
 };
 
@@ -660,23 +669,15 @@ export type HentOppgavekoerForSaksbehandlerSomAvdelingslederParams = {
 };
 
 export type HentFerdigstiltePerEnhetParams = {
-	/**
-	 * Behandlingsgruppe, standard ALLE
-	 */
+	/** Behandlingsgruppe, standard ALLE */
 	gruppe?: FerdigstiltePerEnhetGruppe;
-	/**
-	 * Antall uker, 2 eller 4. Standard 2.
-	 */
+	/** Antall uker, 2 eller 4. Standard 2. */
 	uker?: number;
 };
 
 export type HentUttrekksresultatSomJsonParams = {
-	/**
-	 * Antall rader som hoppes over. Standard er 0.
-	 */
+	/** Antall rader som hoppes over. Standard er 0. */
 	offset?: number;
-	/**
-	 * Maksimalt antall rader som returneres
-	 */
+	/** Maksimalt antall rader som returneres */
 	limit?: number;
 };

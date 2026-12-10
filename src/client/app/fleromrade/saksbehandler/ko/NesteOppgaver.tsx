@@ -7,7 +7,7 @@ import OppgaveTabell from '../oppgave/OppgaveTabell';
 const NesteOppgaver = ({ kø }: { kø: OppgaveKo }) => {
 	const { refetch: hentAntall, isFetching: henterAntall } = useAntallIKø(kø.id);
 	const {
-		data: oppgaver,
+		data: oppgaverIKø,
 		isPending,
 		isError,
 		isFetchNextPageError,
@@ -43,8 +43,8 @@ const NesteOppgaver = ({ kø }: { kø: OppgaveKo }) => {
 				</HStack>
 			)}
 			{isPending && <Loader title="Henter oppgaver i køen" />}
-			{oppgaver && <OppgaveTabell oppgaver={oppgaver} visHandlinger={kø.frittValgAvOppgave} />}
-			{!isError && oppgaver?.length === 0 && (
+			{oppgaverIKø && <OppgaveTabell oppgaverIKø={oppgaverIKø} visHandlinger={kø.frittValgAvOppgave} />}
+			{!isError && oppgaverIKø?.oppgaver.length === 0 && (
 				<BodyShort size="small">Det er ingen flere oppgaver i køen som kan plukkes</BodyShort>
 			)}
 			{isError && (

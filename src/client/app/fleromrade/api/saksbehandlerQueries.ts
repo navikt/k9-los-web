@@ -2,10 +2,10 @@ import { type Query, useInfiniteQuery, useQueryClient } from '@tanstack/react-qu
 import {
 	getHentAktivReservasjonQueryKey,
 	getHentAlleAktiveReservasjonerQueryKey,
-	getHentOppgaverISaksbehandlerkoQueryKey,
+	getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryKey,
 	getHentReserverteOppgaverQueryKey,
 	getHentSisteOppgaverQueryKey,
-	hentOppgaverISaksbehandlerko,
+	hentOppgaverISaksbehandlerkoMedSorteringskolonne,
 	useEndreReservasjoner as useGenerertEndreReservasjoner,
 	useForlengReservasjon as useGenerertForlengReservasjon,
 	useOpphevReservasjoner as useGenerertOpphevReservasjoner,
@@ -88,22 +88,36 @@ export const useOppgaverIKø = (køId: number | undefined) => {
 		if (forrige?.køId === køId && forrige.antall !== antall) {
 			// cancelRefetch: false lar en henting som allerede pågår (f.eks. etter egen reservasjon) fullføre.
 			queryClient.invalidateQueries(
-				{ queryKey: getHentOppgaverISaksbehandlerkoQueryKey(urlSegment, køId), exact: true },
+				{ queryKey: getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryKey(urlSegment, køId), exact: true },
 				{ cancelRefetch: false },
 			);
 		}
 	}, [queryClient, urlSegment, køId, antall]);
 
 	return useInfiniteQuery({
-		queryKey: getHentOppgaverISaksbehandlerkoQueryKey(urlSegment, køId),
+		queryKey: getHentOppgaverISaksbehandlerkoMedSorteringskolonneQueryKey(urlSegment, køId),
 		queryFn: ({ pageParam, signal }) =>
-			hentOppgaverISaksbehandlerko(urlSegment, køId, { limit: 10, offset: pageParam }, undefined, signal),
+			hentOppgaverISaksbehandlerkoMedSorteringskolonne(
+				urlSegment,
+				køId,
+				{ limit: 10, offset: pageParam },
+				undefined,
+				signal,
+			),
 		initialPageParam: 0,
-		getNextPageParam: (sisteSide, _sider, offset) => (sisteSide.length < 10 ? undefined : offset + 10),
+		getNextPageParam: (sisteSide, _sider, offset) => (sisteSide.oppgaver.length < 10 ? undefined : offset + 10),
 		enabled: køId !== undefined,
 		gcTime: 0,
-		select: ({ pages }) =>
-			Array.from(new Map(pages.flat().map((oppgave) => [JSON.stringify(oppgave.oppgaveNøkkel), oppgave])).values()),
+		select: ({ pages }) => ({
+			sorteringskolonne: pages[0].sorteringskolonne,
+			oppgaver: Array.from(
+				new Map(
+					pages.flatMap((side) =>
+						side.oppgaver.map((rad) => [JSON.stringify(rad.oppgave.oppgaveNøkkel), rad] as const),
+					),
+				).values(),
+			),
+		}),
 	});
 };
 
@@ -143,7 +157,7 @@ const erKøinnhold = (urlSegment: string) => (query: Query) => {
 	return (
 		typeof url === 'string' &&
 		url.startsWith(`/api/fleromrade/${urlSegment}/saksbehandler/oppgaveko/`) &&
-		(url.endsWith('/oppgaver-i-koen') || url.endsWith('/antall-uten-reserverte'))
+		(url.endsWith('/oppgaver-i-koen-med-sorteringskolonne') || url.endsWith('/antall-uten-reserverte'))
 	);
 };
 
