@@ -10,6 +10,7 @@ import styles from './KøKriterieEditorProvider.module.css';
 import OppgaveQueryModel from './OppgaveQueryModel';
 import { applyFunctions, type QueryFunction } from './queryUtils';
 import EnkelSortering from './sortering/EnkelSortering';
+import { sorteringsvalgPerOmråde } from './sortering/sorteringUtils';
 
 interface OwnProps {
 	lagre: (oppgaveQuery: OppgaveQuery) => void;
@@ -129,7 +130,7 @@ const KøKriterieEditorProvider = ({
 					<div className="bg-ax-bg-neutral-soft rounded flex gap-8 p-5 mt-8">
 						{visSortering && (
 							<div className="w-6/12">
-								<EnkelSortering />
+								<EnkelSortering alternativer={sorteringsvalgPerOmråde.K9} />
 							</div>
 						)}
 						<div className="flex flex-col">

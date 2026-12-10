@@ -22,7 +22,7 @@ export type OppgaveQuery = {
 
 export type EnkelOrderFelt = {
 	type: 'enkel';
-	område: string;
+	område: string | null;
 	kode: string;
 	økende: boolean;
 };

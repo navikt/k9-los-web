@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AppContext from 'app/AppContext';
 import {
+	type EnkelOrderFelt,
 	type FeltverdiOppgavefilter,
 	type Oppgavefelt,
 	OppgavefilterKode,
@@ -9,6 +10,7 @@ import {
 	TolkesSom,
 	type Verdiforklaring,
 } from 'filter/filterTsTypes';
+import { felter } from 'filter/parts/testdata';
 import {
 	useHentSaksbehandlereAvdelingsleder,
 	useKo,
@@ -148,6 +150,99 @@ describe('Personbeskyttelse', () => {
 		expect(lagre).toHaveBeenCalledWith(
 			expect.objectContaining({ oppgaveQuery: { filtere: [], select: [], order: [] } }),
 		);
+	});
+});
+
+describe('Sortering i køkriterier', () => {
+	const åpneKriterier = async (user: ReturnType<typeof userEvent.setup>, område: Område, order: EnkelOrderFelt[]) => {
+		const oppgaveQuery = tilKlientQuery({ filtere: [], select: [], order });
+		vi.mocked(useKo).mockReturnValue(queryResultat(lagKø({ område, oppgaveQuery })));
+		visSkjema(
+			felter.filter(({ kode }) => kode === OppgavefilterKode.Oppgavestatus),
+			område,
+		);
+		await user.click(screen.getByRole('button', { name: 'Legge til, se og endre kriterier' }));
+		return screen.getByRole('combobox', { name: 'Sortering:' });
+	};
+
+	beforeEach(() => {
+		vi.mocked(useValiderOppgaveQuery).mockReturnValue(mutationSomLykkes(true));
+		vi.mocked(useHentAntallOppgaver).mockReturnValue(mutationResultat());
+	});
+
+	it.each([
+		['Mottatt dato: eldste til nyeste', true],
+		['Mottatt dato: nyeste til eldste', false],
+	])('viser bare mottatt dato for AVP og lagrer «%s» med AVP som feltområde', async (visningstekst, økende) => {
+		const user = userEvent.setup();
+		const sortering = await åpneKriterier(user, 'AKTIVITETSPENGER', []);
+		expect(
+			within(sortering)
+				.getAllByRole('option')
+				.map((valg) => valg.textContent),
+		).toEqual(['Mottatt dato: eldste til nyeste', 'Mottatt dato: nyeste til eldste']);
+
+		await user.selectOptions(sortering, within(sortering).getByRole('option', { name: visningstekst }));
+		await user.click(screen.getByRole('button', { name: 'Lagre' }));
+		expect(lagre).toHaveBeenCalledWith(
+			expect.objectContaining({
+				oppgaveQuery: {
+					filtere: [],
+					select: [],
+					order: [{ type: 'enkel', område: 'AKTIVITETSPENGER', kode: 'mottattDato', økende }],
+				},
+			}),
+		);
+	});
+
+	it('beholder de fem sorteringsvalgene for K9', async () => {
+		const sortering = await åpneKriterier(userEvent.setup(), 'K9', []);
+		expect(
+			within(sortering)
+				.getAllByRole('option')
+				.map((valg) => valg.textContent),
+		).toEqual([
+			'Mottatt dato: eldste til nyeste',
+			'Mottatt dato: nyeste til eldste',
+			'Feilutbetaling: høyeste til laveste beløp (kun tilbakekreving)',
+			'Feilutbetalingsdato: eldste til nyeste (kun tilbakekreving)',
+			'Tidspunkt første gang hos beslutter: eldste til nyeste',
+		]);
+	});
+
+	it('retter feltområdet for lagret mottatt dato i AVP og beholder retningen', async () => {
+		const user = userEvent.setup();
+		const sortering = await åpneKriterier(user, 'AKTIVITETSPENGER', [
+			{ type: 'enkel', område: 'K9', kode: 'mottattDato', økende: false },
+		]);
+		expect(sortering).toHaveDisplayValue('Mottatt dato: nyeste til eldste');
+
+		await user.click(screen.getByRole('button', { name: 'Lagre' }));
+		expect(lagre).toHaveBeenCalledWith(
+			expect.objectContaining({
+				oppgaveQuery: {
+					filtere: [],
+					select: [],
+					order: [{ type: 'enkel', område: 'AKTIVITETSPENGER', kode: 'mottattDato', økende: false }],
+				},
+			}),
+		);
+	});
+
+	it('krever nytt valg før en AVP-kø med feilutbetalingssortering kan lagres', async () => {
+		const user = userEvent.setup();
+		const sortering = await åpneKriterier(user, 'AKTIVITETSPENGER', [
+			{ type: 'enkel', område: 'K9', kode: 'feilutbetaltBeløp', økende: false },
+		]);
+		const lagreKnapp = screen.getByRole('button', { name: 'Lagre' });
+		expect(lagreKnapp).toBeDisabled();
+		expect(screen.getByRole('button', { name: 'Oppdater antall' })).toBeDisabled();
+
+		await user.selectOptions(
+			sortering,
+			within(sortering).getByRole('option', { name: 'Mottatt dato: eldste til nyeste' }),
+		);
+		expect(lagreKnapp).toBeEnabled();
 	});
 });
 
