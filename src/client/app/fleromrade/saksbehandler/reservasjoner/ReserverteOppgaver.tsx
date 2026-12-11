@@ -15,7 +15,7 @@ import {
 } from '@navikt/ds-react';
 import type { OppgaveSammendragDto, ReservasjonsinfoDto } from 'api/generated/los.schemas';
 import { useForlengReservasjon, useReserverteOppgaver, useÅpneOppgave } from 'fleromrade/api/saksbehandlerQueries';
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { idKolonneTittel } from 'saksbehandler/tabellvisning';
 import { dateFormat, getDateAndTime } from 'utils/dateUtils';
 import SammenleggbarOverskrift from '../SammenleggbarOverskrift';
@@ -37,11 +37,26 @@ import {
 
 type KommentarVisning = 'lukket' | 'hover' | 'klikk';
 
+// Gir pekeren tid til å krysse avstanden mellom knappen og boblen uten at boblen lukkes (WCAG 1.4.13).
+const HOVER_LUKKEFORSINKELSE_MS = 600;
+
 const Kommentar = ({ reservasjon }: { reservasjon: ReservasjonsinfoDto }) => {
 	const knapp = useRef<HTMLButtonElement>(null);
+	const lukkeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const [visning, setVisning] = useState<KommentarVisning>('lukket');
 	const åpen = visning !== 'lukket';
 	const popoverId = useId();
+
+	useEffect(() => () => clearTimeout(lukkeTimer.current), []);
+
+	const pekerInn = () => {
+		clearTimeout(lukkeTimer.current);
+		setVisning((v) => (v === 'lukket' ? 'hover' : v));
+	};
+	const pekerUt = () => {
+		clearTimeout(lukkeTimer.current);
+		lukkeTimer.current = setTimeout(() => setVisning((v) => (v === 'hover' ? 'lukket' : v)), HOVER_LUKKEFORSINKELSE_MS);
+	};
 
 	if (!reservasjon.kommentar) {
 		return null;
@@ -60,13 +75,20 @@ const Kommentar = ({ reservasjon }: { reservasjon: ReservasjonsinfoDto }) => {
 				aria-label="Vis kommentar for reservasjonen"
 				// Klikk på en boble som er åpnet ved hover, fester den i stedet for å lukke den.
 				onClick={() => setVisning(visning === 'klikk' ? 'lukket' : 'klikk')}
-				onMouseEnter={() => setVisning((v) => (v === 'lukket' ? 'hover' : v))}
-				onMouseLeave={() => setVisning((v) => (v === 'hover' ? 'lukket' : v))}
+				onMouseEnter={pekerInn}
+				onMouseLeave={pekerUt}
 				aria-expanded={åpen}
 				aria-controls={åpen ? popoverId : undefined}
 				data-marker-reservasjonsgruppe
 			/>
-			<Popover id={popoverId} open={åpen} onClose={() => setVisning('lukket')} anchorEl={knapp.current}>
+			<Popover
+				id={popoverId}
+				open={åpen}
+				onClose={() => setVisning('lukket')}
+				anchorEl={knapp.current}
+				onMouseEnter={pekerInn}
+				onMouseLeave={pekerUt}
+			>
 				<Popover.Content>
 					<BodyShort size="small">{`Reservasjon endret av ${reservasjon.endretAvNavn || 'Ukjent'}`}</BodyShort>
 					<BodyShort size="small" spacing>{`${date} ${time}`}</BodyShort>

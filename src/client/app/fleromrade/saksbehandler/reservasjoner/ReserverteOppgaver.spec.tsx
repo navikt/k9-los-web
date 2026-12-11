@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
 	useEndreReservasjoner,
@@ -78,6 +78,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.unstubAllGlobals();
+	vi.useRealTimers();
 });
 
 describe('ReserverteOppgaver', () => {
@@ -168,6 +169,26 @@ describe('ReserverteOppgaver', () => {
 		expect(within(popover).getByText('Tatt over fordi Lars er syk')).toBeInTheDocument();
 
 		await user.unhover(knapp);
+
+		await waitFor(() => expect(knapp).toHaveAttribute('aria-expanded', 'false'));
+	});
+
+	it('holder kommentaren åpen når musen flyttes fra knappen til boblen', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+		renderMedOmråde(<ReserverteOppgaver />);
+		const knapp = screen.getAllByRole('button', { name: 'Vis kommentar for reservasjonen' })[0];
+		await user.hover(knapp);
+		const popover = document.getElementById(knapp.getAttribute('aria-controls'));
+		await user.unhover(knapp);
+		await user.hover(popover);
+		await act(async () => vi.advanceTimersByTimeAsync(1_000));
+
+		expect(knapp).toHaveAttribute('aria-expanded', 'true');
+
+		await user.unhover(popover);
+		await act(async () => vi.advanceTimersByTimeAsync(1_000));
 
 		expect(knapp).toHaveAttribute('aria-expanded', 'false');
 	});
