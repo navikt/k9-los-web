@@ -80,6 +80,17 @@ describe('Søkeboks', () => {
 		expect(søk).toHaveBeenCalledWith({ omrade: 'akt', data: { søkeord: 'ABC12' } });
 	});
 
+	it('søker i ungdomsprogramytelsen med områdets API-segment', async () => {
+		const user = userEvent.setup();
+		const søk = medSøkeresultat(undefined);
+
+		renderMedOmråde(<Søkeboks />, { sti: '/ung', område: 'UNGDOMSPROGRAMYTELSEN' });
+		await user.type(screen.getByRole('searchbox', { name: 'Søk på saksnummer eller fødselsnummer' }), 'ABC12');
+		await user.click(screen.getByRole('button', { name: 'Søk' }));
+
+		expect(søk).toHaveBeenCalledWith({ omrade: 'ung', data: { søkeord: 'ABC12' } });
+	});
+
 	it('viser personen og oppgavene i søkeresultatet, med behandlingsstatus i tillegg til kolonnene i reserverte oppgaver', () => {
 		medSøkeresultat({
 			type: 'MED_RESULTAT',

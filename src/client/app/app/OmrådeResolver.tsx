@@ -12,14 +12,21 @@ interface OwnProps {
 	fleromrade: ReactElement;
 }
 
-type Appvalg = 'K9_LEGACY' | 'K9_NY' | 'AKTIVITETSPENGER';
+type Appvalg = 'K9_LEGACY' | 'K9_NY' | 'AKTIVITETSPENGER' | 'UNGDOMSPROGRAMYTELSEN';
 
 const k9NySti = basisstiForOmråde.K9;
 const aktivitetspengerSti = basisstiForOmråde.AKTIVITETSPENGER;
+const ungdomsprogramytelsenSti = basisstiForOmråde.UNGDOMSPROGRAMYTELSEN;
 const gammelAktivitetspengerSti = '/akt';
 const områdevelgerSti = '/velg-omrade';
 
 const harPrefiks = (sti: string, prefiks: string) => sti === prefiks || sti.startsWith(`${prefiks}/`);
+
+const tittelForSti = (sti: string) => {
+	if (harPrefiks(sti, aktivitetspengerSti)) return områdenavn.AKTIVITETSPENGER;
+	if (harPrefiks(sti, ungdomsprogramytelsenSti)) return områdenavn.UNGDOMSPROGRAMYTELSEN;
+	return 'K9 LOS';
+};
 
 const Side = ({ children }: { children: ReactElement }) => (
 	<Box as="main" padding={{ xs: 'space-16', md: 'space-40' }}>
@@ -44,6 +51,7 @@ const stiForValg: Record<Appvalg, string> = {
 	K9_LEGACY: k9LegacySti,
 	K9_NY: k9NySti,
 	AKTIVITETSPENGER: aktivitetspengerSti,
+	UNGDOMSPROGRAMYTELSEN: ungdomsprogramytelsenSti,
 };
 
 const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) => {
@@ -52,7 +60,7 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) 
 	const navigate = useNavigate();
 
 	useEffect(() => {
-		document.title = harPrefiks(pathname, aktivitetspengerSti) ? områdenavn.AKTIVITETSPENGER : 'K9 LOS';
+		document.title = tittelForSti(pathname);
 	}, [pathname]);
 
 	if (isPending) {
@@ -86,6 +94,7 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) 
 		valg.push('K9_NY');
 	}
 	if (områder.includes('AKTIVITETSPENGER')) valg.push('AKTIVITETSPENGER');
+	if (områder.includes('UNGDOMSPROGRAMYTELSEN')) valg.push('UNGDOMSPROGRAMYTELSEN');
 
 	if (valg.length === 0) return <IngenTilgang />;
 
@@ -129,6 +138,15 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) 
 			<IngenTilgang />
 		);
 	}
+	if (harPrefiks(pathname, ungdomsprogramytelsenSti)) {
+		return valg.includes('UNGDOMSPROGRAMYTELSEN') ? (
+			<OmrådeProvider område="UNGDOMSPROGRAMYTELSEN" kanBytteOmråde={kanBytteOmråde}>
+				{fleromrade}
+			</OmrådeProvider>
+		) : (
+			<IngenTilgang />
+		);
+	}
 
 	if (kanBytteOmråde) {
 		return (
@@ -154,6 +172,11 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) 
 						{valg.includes('AKTIVITETSPENGER') && (
 							<Button variant="secondary" onClick={() => navigate(tilOmråde(aktivitetspengerSti))}>
 								{områdenavn.AKTIVITETSPENGER}
+							</Button>
+						)}
+						{valg.includes('UNGDOMSPROGRAMYTELSEN') && (
+							<Button variant="secondary" onClick={() => navigate(tilOmråde(ungdomsprogramytelsenSti))}>
+								{områdenavn.UNGDOMSPROGRAMYTELSEN}
 							</Button>
 						)}
 					</VStack>

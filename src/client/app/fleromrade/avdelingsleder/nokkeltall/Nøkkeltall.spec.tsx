@@ -86,6 +86,7 @@ describe('Nøkkeltall for flerområde', () => {
 	it.each([
 		{ område: 'K9', segment: 'k9' },
 		{ område: 'AKTIVITETSPENGER', segment: 'akt' },
+		{ område: 'UNGDOMSPROGRAMYTELSEN', segment: 'ung' },
 	] as const)(
 		'kaller alle nye endepunkt for $segment og skjuler komponentene ved 501 uten retry eller polling',
 		async ({ område, segment }) => {

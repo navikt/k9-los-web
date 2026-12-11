@@ -57,6 +57,9 @@ describe('OmrådeResolver', () => {
 		['/avp/admin', 'Aktivitetspenger'],
 		['/avp/finnes-ikke', 'Aktivitetspenger'],
 		['/avpannet', 'K9 LOS'],
+		['/ung', 'Ungdomsprogramytelsen'],
+		['/ung/avdelingsleder', 'Ungdomsprogramytelsen'],
+		['/ungannet', 'K9 LOS'],
 		['/k9', 'K9 LOS'],
 		['/k9-legacy', 'K9 LOS'],
 		['/velg-omrade', 'K9 LOS'],
@@ -159,6 +162,50 @@ describe('OmrådeResolver', () => {
 
 		expect(screen.getByTestId('sti').textContent).toBe('/aktivitet');
 		expect(screen.getByRole('heading', { name: 'Velg område' })).toBeInTheDocument();
+	});
+
+	it('sender bruker med bare ungdomsprogramytelsen direkte til /ung og beholder søket', () => {
+		medOmråder(['UNGDOMSPROGRAMYTELSEN']);
+		renderResolver('/?sok=ABC12#resultat');
+
+		expect(screen.getByText('App for UNGDOMSPROGRAMYTELSEN på /ung')).toBeInTheDocument();
+		expect(screen.getByTestId('sti').textContent).toBe('/ung?sok=ABC12#resultat');
+		expect(screen.queryByRole('link', { name: 'Bytt område' })).not.toBeInTheDocument();
+	});
+
+	it('rendrer ungdomsprogramytelsen direkte på /ung med områdebytte', () => {
+		medOmråder(['K9', 'UNGDOMSPROGRAMYTELSEN']);
+		renderResolver('/ung/avdelingsleder?fane=reservasjoner');
+
+		expect(screen.getByText('App for UNGDOMSPROGRAMYTELSEN på /ung')).toBeInTheDocument();
+		expect(screen.getByTestId('sti')).toHaveAttribute('data-navigering', 'POP');
+		expect(screen.getByRole('link', { name: 'Bytt område' })).toBeInTheDocument();
+	});
+
+	it('krever tilgang til ungdomsprogramytelsen på /ung', () => {
+		medOmråder(['K9', 'AKTIVITETSPENGER']);
+		renderResolver('/ung');
+
+		expect(screen.getByText('Du har ikke tilgang til systemet')).toBeInTheDocument();
+		expect(screen.queryByText('App for UNGDOMSPROGRAMYTELSEN på /ung')).not.toBeInTheDocument();
+	});
+
+	it('gir ikke tilgang til andre områder med bare ungdomsprogramytelsen', () => {
+		medOmråder(['UNGDOMSPROGRAMYTELSEN']);
+		renderResolver('/avp');
+
+		expect(screen.getByText('Du har ikke tilgang til systemet')).toBeInTheDocument();
+	});
+
+	it('lar bruker velge ungdomsprogramytelsen i områdevelgeren', async () => {
+		const user = userEvent.setup();
+		medOmråder(['AKTIVITETSPENGER', 'UNGDOMSPROGRAMYTELSEN']);
+		renderResolver('/velg-omrade?sok=brabra');
+
+		expect(screen.getAllByRole('button')).toHaveLength(2);
+		await user.click(screen.getByRole('button', { name: 'Ungdomsprogramytelsen' }));
+		expect(screen.getByTestId('sti').textContent).toBe('/ung?sok=brabra');
+		expect(screen.getByText('App for UNGDOMSPROGRAMYTELSEN på /ung')).toBeInTheDocument();
 	});
 
 	it('beholder dyplenken ved automatisk redirect', () => {

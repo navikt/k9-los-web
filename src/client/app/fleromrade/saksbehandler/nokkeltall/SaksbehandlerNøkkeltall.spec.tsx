@@ -39,6 +39,7 @@ describe('SaksbehandlerNøkkeltall', () => {
 	it.each([
 		{ område: 'K9', segment: 'k9' },
 		{ område: 'AKTIVITETSPENGER', segment: 'akt' },
+		{ område: 'UNGDOMSPROGRAMYTELSEN', segment: 'ung' },
 	] as const)('bruker det nye endepunktet og viser grafen for $segment', async ({ område, segment }) => {
 		vi.mocked(losClient).mockResolvedValue(data);
 		renderMedOmråde(<SaksbehandlerNøkkeltall />, { område });

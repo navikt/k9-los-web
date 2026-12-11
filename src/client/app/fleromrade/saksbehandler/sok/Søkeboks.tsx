@@ -16,6 +16,7 @@ const saksnummerEllerJournalpostId = /^(?:\w{5}|\w{7}|\d{9})$/;
 const søkeetikett: Record<Område, string> = {
 	K9: 'Søk på saksnummer, fødselsnummer eller journalpost-id',
 	AKTIVITETSPENGER: 'Søk på saksnummer eller fødselsnummer',
+	UNGDOMSPROGRAMYTELSEN: 'Søk på saksnummer eller fødselsnummer',
 };
 
 const Søkeresultat = ({
