@@ -40,3 +40,6 @@ overrides:
   '@grafana/faro-web-tracing': 2.12.1
   # Fjern når OpenTelemetry-SDK-ene som Faro bruker, støtter API 1.10.
   '@opentelemetry/api': 1.9.1
+
+minimumReleaseAgeExclude:
+  - '@playwright/mcp@0.0.87'
