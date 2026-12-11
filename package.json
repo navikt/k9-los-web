@@ -41,6 +41,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
 		"@navikt/aksel": "8.24.0",
+		"@playwright/mcp": "0.0.87",
 		"@playwright/test": "1.65.2",
 		"@tanstack/react-query-devtools": "5.108.4",
 		"@testing-library/dom": "10.4.2",
