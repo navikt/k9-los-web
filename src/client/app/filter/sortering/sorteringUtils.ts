@@ -28,6 +28,10 @@ export const sorteringsvalgPerOmråde: Record<Omrader, readonly Sorteringsvalg[]
 			visningstekst: 'Tidspunkt første gang hos beslutter: eldste til nyeste',
 			select: { område: 'K9', kode: 'tidFørsteGangHosBeslutter', økende: true },
 		},
+		{
+			visningstekst: 'Tidspunkt første gang hos beslutter: nyeste til eldste',
+			select: { område: 'K9', kode: 'tidFørsteGangHosBeslutter', økende: false },
+		},
 	],
 	AKTIVITETSPENGER: [
 		{
@@ -38,6 +42,14 @@ export const sorteringsvalgPerOmråde: Record<Omrader, readonly Sorteringsvalg[]
 			visningstekst: 'Mottatt dato: nyeste til eldste',
 			select: { område: 'AKTIVITETSPENGER', kode: OppgavefilterKode.MottattDato, økende: false },
 		},
+		{
+			visningstekst: 'Tidspunkt første gang hos beslutter: eldste til nyeste',
+			select: { område: 'AKTIVITETSPENGER', kode: 'tidFørsteGangHosBeslutter', økende: true },
+		},
+		{
+			visningstekst: 'Tidspunkt første gang hos beslutter: nyeste til eldste',
+			select: { område: 'AKTIVITETSPENGER', kode: 'tidFørsteGangHosBeslutter', økende: false },
+		},
 	],
 	UNGDOMSPROGRAMYTELSEN: [
 		{
@@ -47,6 +59,14 @@ export const sorteringsvalgPerOmråde: Record<Omrader, readonly Sorteringsvalg[]
 		{
 			visningstekst: 'Mottatt dato: nyeste til eldste',
 			select: { område: 'UNGDOMSPROGRAMYTELSEN', kode: OppgavefilterKode.MottattDato, økende: false },
+		},
+		{
+			visningstekst: 'Tidspunkt første gang hos beslutter: eldste til nyeste',
+			select: { område: 'UNGDOMSPROGRAMYTELSEN', kode: 'tidFørsteGangHosBeslutter', økende: true },
+		},
+		{
+			visningstekst: 'Tidspunkt første gang hos beslutter: nyeste til eldste',
+			select: { område: 'UNGDOMSPROGRAMYTELSEN', kode: 'tidFørsteGangHosBeslutter', økende: false },
 		},
 	],
 };
