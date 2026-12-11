@@ -173,14 +173,19 @@ describe('Sortering i køkriterier', () => {
 	it.each([
 		['Mottatt dato: eldste til nyeste', true],
 		['Mottatt dato: nyeste til eldste', false],
-	])('viser bare mottatt dato for AVP og lagrer «%s» med AVP som feltområde', async (visningstekst, økende) => {
+	])('viser sorteringsvalgene for AVP og lagrer «%s» med AVP som feltområde', async (visningstekst, økende) => {
 		const user = userEvent.setup();
 		const sortering = await åpneKriterier(user, 'AKTIVITETSPENGER', []);
 		expect(
 			within(sortering)
 				.getAllByRole('option')
 				.map((valg) => valg.textContent),
-		).toEqual(['Mottatt dato: eldste til nyeste', 'Mottatt dato: nyeste til eldste']);
+		).toEqual([
+			'Mottatt dato: eldste til nyeste',
+			'Mottatt dato: nyeste til eldste',
+			'Tidspunkt første gang hos beslutter: eldste til nyeste',
+			'Tidspunkt første gang hos beslutter: nyeste til eldste',
+		]);
 
 		await user.selectOptions(sortering, within(sortering).getByRole('option', { name: visningstekst }));
 		await user.click(screen.getByRole('button', { name: 'Lagre' }));
@@ -195,7 +200,7 @@ describe('Sortering i køkriterier', () => {
 		);
 	});
 
-	it('beholder de fem sorteringsvalgene for K9', async () => {
+	it('viser sorteringsvalgene for K9', async () => {
 		const sortering = await åpneKriterier(userEvent.setup(), 'K9', []);
 		expect(
 			within(sortering)
@@ -207,6 +212,7 @@ describe('Sortering i køkriterier', () => {
 			'Feilutbetaling: høyeste til laveste beløp (kun tilbakekreving)',
 			'Feilutbetalingsdato: eldste til nyeste (kun tilbakekreving)',
 			'Tidspunkt første gang hos beslutter: eldste til nyeste',
+			'Tidspunkt første gang hos beslutter: nyeste til eldste',
 		]);
 	});
 

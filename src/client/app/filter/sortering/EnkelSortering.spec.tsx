@@ -35,7 +35,17 @@ describe('EnkelSortering', () => {
 		['Mottatt dato: nyeste til eldste', false],
 	])('setter feltområdet til UNG for «%s»', async (visningstekst, økende) => {
 		const order = await velgSortering(sorteringsvalgPerOmråde.UNGDOMSPROGRAMYTELSEN, visningstekst);
-		expect(screen.getAllByRole('option')).toHaveLength(2);
+		const sortering = screen.getByRole('combobox', { name: 'Sortering:' });
+		expect(
+			within(sortering)
+				.getAllByRole('option')
+				.map((valg) => valg.textContent),
+		).toEqual([
+			'Mottatt dato: eldste til nyeste',
+			'Mottatt dato: nyeste til eldste',
+			'Tidspunkt første gang hos beslutter: eldste til nyeste',
+			'Tidspunkt første gang hos beslutter: nyeste til eldste',
+		]);
 		expect(order).toEqual([
 			expect.objectContaining({ type: 'enkel', område: 'UNGDOMSPROGRAMYTELSEN', kode: 'mottattDato', økende }),
 		]);
