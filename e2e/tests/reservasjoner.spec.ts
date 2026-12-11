@@ -62,7 +62,7 @@ test('kan forlenge reservasjon og beholde den etter ny innlasting', async ({ pag
 test('kan flytte reservasjon til en annen saksbehandler', async ({ page, request, reservertOppgave }) => {
 	const før = await hentAktivReservasjon(request, reservertOppgave);
 	const nyDato = dayjs(før.reservertTil).add(14, 'day');
-	const begrunnelse = 'Flytter testoppgaven til en annen saksbehandler';
+	const kommentar = 'Flytter testoppgaven til en annen saksbehandler';
 	await page.goto('/k9');
 	await åpneHandlinger(page, reservertOppgave.saksnummer);
 	await page.getByRole('menuitem', { name: 'Endre og/eller flytte reservasjon' }).click();
@@ -70,14 +70,14 @@ test('kan flytte reservasjon til en annen saksbehandler', async ({ page, request
 	await dialog.getByRole('combobox', { name: 'Saksbehandler', exact: true }).fill('Lars');
 	await page.getByRole('option', { name: 'Saksbehandler Lars', exact: true }).click();
 	await dialog.getByLabel('Reservert til og med', { exact: true }).fill(nyDato.format('DD.MM.YYYY'));
-	await dialog.getByLabel('Begrunnelse', { exact: true }).fill(begrunnelse);
+	await dialog.getByLabel('Kommentar', { exact: true }).fill(kommentar);
 	await dialog.getByRole('button', { name: 'Lagre', exact: true }).click();
 	await expect(dialog).not.toBeVisible();
 
 	const etter = await hentAktivReservasjon(request, reservertOppgave);
 	expect(etter.reservertAvIdent).toBe('Z167457');
 	expect(etter.reservertTil.slice(0, 10)).toBe(nyDato.format('YYYY-MM-DD'));
-	expect(etter.kommentar).toBe(begrunnelse);
+	expect(etter.kommentar).toBe(kommentar);
 	await page.reload();
 	await expect(oppgaverad(page, reservertOppgave.saksnummer)).toHaveCount(0);
 	await åpneAvdelingsledersReservasjoner(page);

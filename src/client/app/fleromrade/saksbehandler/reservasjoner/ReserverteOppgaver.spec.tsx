@@ -156,6 +156,37 @@ describe('ReserverteOppgaver', () => {
 		expect(within(popover).getByText('Reservasjon endret av Saksbehandler Edgar')).toBeInTheDocument();
 	});
 
+	it('viser kommentaren ved hover og skjuler den når musen forlater knappen', async () => {
+		const user = userEvent.setup();
+
+		renderMedOmråde(<ReserverteOppgaver />);
+		const knapp = screen.getAllByRole('button', { name: 'Vis kommentar for reservasjonen' })[0];
+		await user.hover(knapp);
+
+		expect(knapp).toHaveAttribute('aria-expanded', 'true');
+		const popover = document.getElementById(knapp.getAttribute('aria-controls'));
+		expect(within(popover).getByText('Tatt over fordi Lars er syk')).toBeInTheDocument();
+
+		await user.unhover(knapp);
+
+		expect(knapp).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	it('holder kommentaren åpen etter klikk selv om musen forlater knappen', async () => {
+		const user = userEvent.setup();
+
+		renderMedOmråde(<ReserverteOppgaver />);
+		const knapp = screen.getAllByRole('button', { name: 'Vis kommentar for reservasjonen' })[0];
+		await user.click(knapp);
+		await user.unhover(knapp);
+
+		expect(knapp).toHaveAttribute('aria-expanded', 'true');
+
+		await user.click(knapp);
+
+		expect(knapp).toHaveAttribute('aria-expanded', 'false');
+	});
+
 	it('forlenger hele reservasjonen fra en av oppgavene', async () => {
 		const user = userEvent.setup();
 		const forleng = mutationResultat();
@@ -199,7 +230,7 @@ describe('ReserverteOppgaver', () => {
 		const dialog = screen.getByRole('dialog', { name: 'Endre reservasjon' });
 		await user.click(within(dialog).getByRole('combobox', { name: 'Saksbehandler' }));
 		await user.click(within(dialog).getByRole('option', { name: 'Saksbehandler Lars' }));
-		await user.type(within(dialog).getByRole('textbox', { name: 'Begrunnelse' }), 'Ferie');
+		await user.type(within(dialog).getByRole('textbox', { name: 'Kommentar' }), 'Ferie');
 		await user.click(within(dialog).getByRole('button', { name: 'Lagre' }));
 
 		expect(mutate(endre)).toHaveBeenCalledWith(
@@ -233,7 +264,7 @@ describe('ReserverteOppgaver', () => {
 		await user.click(screen.getByRole('menuitem', { name: 'Endre og/eller flytte reservasjon' }));
 		await user.click(screen.getByRole('button', { name: 'Lagre' }));
 
-		expect(screen.getByText('Begrunnelsen må være mellom 3 og 1500 tegn')).toBeInTheDocument();
+		expect(screen.getByText('Kommentaren må være mellom 3 og 1500 tegn')).toBeInTheDocument();
 		expect(mutate(endre)).not.toHaveBeenCalled();
 	});
 });

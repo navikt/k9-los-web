@@ -35,9 +35,12 @@ import {
  * reservasjon, reservasjonen som utløper først står øverst, og radene glir på plass etter en handling.
  */
 
+type KommentarVisning = 'lukket' | 'hover' | 'klikk';
+
 const Kommentar = ({ reservasjon }: { reservasjon: ReservasjonsinfoDto }) => {
 	const knapp = useRef<HTMLButtonElement>(null);
-	const [åpen, setÅpen] = useState(false);
+	const [visning, setVisning] = useState<KommentarVisning>('lukket');
+	const åpen = visning !== 'lukket';
 	const popoverId = useId();
 
 	if (!reservasjon.kommentar) {
@@ -53,13 +56,17 @@ const Kommentar = ({ reservasjon }: { reservasjon: ReservasjonsinfoDto }) => {
 				className="p-1"
 				variant="tertiary"
 				size="medium"
-				icon={<ChatElipsisIcon title="Vis kommentar for reservasjonen" />}
-				onClick={() => setÅpen(!åpen)}
+				icon={<ChatElipsisIcon />}
+				aria-label="Vis kommentar for reservasjonen"
+				// Klikk på en boble som er åpnet ved hover, fester den i stedet for å lukke den.
+				onClick={() => setVisning(visning === 'klikk' ? 'lukket' : 'klikk')}
+				onMouseEnter={() => setVisning((v) => (v === 'lukket' ? 'hover' : v))}
+				onMouseLeave={() => setVisning((v) => (v === 'hover' ? 'lukket' : v))}
 				aria-expanded={åpen}
 				aria-controls={åpen ? popoverId : undefined}
 				data-marker-reservasjonsgruppe
 			/>
-			<Popover id={popoverId} open={åpen} onClose={() => setÅpen(false)} anchorEl={knapp.current}>
+			<Popover id={popoverId} open={åpen} onClose={() => setVisning('lukket')} anchorEl={knapp.current}>
 				<Popover.Content>
 					<BodyShort size="small">{`Reservasjon endret av ${reservasjon.endretAvNavn || 'Ukjent'}`}</BodyShort>
 					<BodyShort size="small" spacing>{`${date} ${time}`}</BodyShort>
