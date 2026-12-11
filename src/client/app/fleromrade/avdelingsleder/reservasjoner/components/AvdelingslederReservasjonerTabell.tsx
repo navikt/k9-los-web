@@ -42,10 +42,11 @@ type ReservasjonTableDataSortState = SortState & { orderBy: keyof ReservasjonTab
 const erReservasjonSortKey = (sortKey: string): sortKey is keyof ReservasjonTableData =>
 	['id', 'navn', 'ytelse', 'type', 'reservertTil'].includes(sortKey);
 
-/** Aktivitetspenger har ikke journalpost-id på oppgavene. */
+/** Aktivitetspenger og ungdomsprogramytelsen har ikke journalpost-id på oppgavene. */
 const søkebeskrivelse: Record<Område, string> = {
 	K9: 'Du kan søke på navn, saksnummer eller journalpost-id',
 	AKTIVITETSPENGER: 'Du kan søke på navn eller saksnummer',
+	UNGDOMSPROGRAMYTELSEN: 'Du kan søke på navn eller saksnummer',
 };
 
 const comparator = (a: ReservasjonTableData, b: ReservasjonTableData, orderBy: keyof ReservasjonTableData) => {
