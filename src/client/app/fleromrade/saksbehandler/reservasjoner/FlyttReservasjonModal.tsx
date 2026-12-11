@@ -38,7 +38,7 @@ const FlyttReservasjonModal = ({ reservasjon, antallOppgaver, lukk, onEndret }: 
 	const oppgaveantallTekst = antallOppgaverTekst(antallOppgaver);
 	const [brukerIdent, setBrukerIdent] = useState(reservasjon.reservertAvIdent ?? '');
 	const [reserverTil, setReserverTil] = useState<Date | undefined>(dayjs(reservasjon.reservertTil).toDate());
-	const [begrunnelse, setBegrunnelse] = useState(reservasjon.kommentar ?? '');
+	const [kommentar, setKommentar] = useState(reservasjon.kommentar ?? '');
 	const [feil, setFeil] = useState<Feil>({});
 
 	const { datepickerProps, inputProps } = useDatepicker({
@@ -57,8 +57,8 @@ const FlyttReservasjonModal = ({ reservasjon, antallOppgaver, lukk, onEndret }: 
 			saksbehandler: brukerIdent ? undefined : 'Velg en saksbehandler',
 			dato: reserverTil ? undefined : 'Velg en gyldig dato fra og med i dag',
 			begrunnelse:
-				begrunnelse.trim().length < 3 || begrunnelse.length > 1500
-					? 'Begrunnelsen må være mellom 3 og 1500 tegn'
+				kommentar.trim().length < 3 || kommentar.length > 1500
+					? 'Kommentaren må være mellom 3 og 1500 tegn'
 					: undefined,
 		};
 		setFeil(nyeFeil);
@@ -70,7 +70,7 @@ const FlyttReservasjonModal = ({ reservasjon, antallOppgaver, lukk, onEndret }: 
 				{
 					reservasjonsnøkkel: reservasjon.reservasjonsnøkkel,
 					brukerIdent,
-					begrunnelse: begrunnelse.trim(),
+					begrunnelse: kommentar.trim(),
 					reserverTil: dayjs(reserverTil).format('YYYY-MM-DD'),
 				},
 			],
@@ -100,9 +100,9 @@ const FlyttReservasjonModal = ({ reservasjon, antallOppgaver, lukk, onEndret }: 
 							<DatePicker.Input {...inputProps} label="Reservert til og med" error={feil.dato} />
 						</DatePicker>
 						<TextField
-							label="Begrunnelse"
-							value={begrunnelse}
-							onChange={(event) => setBegrunnelse(event.target.value)}
+							label="Kommentar"
+							value={kommentar}
+							onChange={(event) => setKommentar(event.target.value)}
 							error={feil.begrunnelse}
 						/>
 						{lagringFeilet && <InlineMessage status="error">Kunne ikke endre reservasjonen. Prøv igjen.</InlineMessage>}
