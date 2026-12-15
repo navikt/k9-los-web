@@ -29,7 +29,7 @@ export interface Tilganger {
 	reservering: boolean;
 }
 
-export interface InnloggetBrukerDtoNy {
+export interface InnloggetBrukerDto {
 	brukerIdent: string;
 	epost: string;
 	finnesISaksbehandlerTabell: boolean;

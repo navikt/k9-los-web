@@ -14,9 +14,7 @@ export const urlSegmentForOmråde: Record<Område, OmradeUrlSegment> = {
 	UNGDOMSPROGRAMYTELSEN: 'ung',
 };
 
-export const k9LegacySti = '/k9-legacy';
-
-/** Rotstien for hvert område på nytt API. */
+/** Rotstien for hvert område. */
 export const basisstiForOmråde: Record<Område, string> = {
 	K9: '/k9',
 	AKTIVITETSPENGER: '/avp',

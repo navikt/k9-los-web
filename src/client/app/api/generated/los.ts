@@ -46,7 +46,7 @@ import type {
 	HentUttrekksresultatSomJsonParams,
 	IdDto,
 	InngangOgFerdigstilteResponse,
-	InnloggetBrukerDtoNy,
+	InnloggetBrukerDto,
 	KopierLagretSokRequest,
 	KopierOppgaveKoDto,
 	LagretSokRespons,
@@ -213,7 +213,7 @@ export const hentInnloggetBruker = (
 	options?: SecondParameter<typeof losClient>,
 	signal?: AbortSignal,
 ) => {
-	return losClient<InnloggetBrukerDtoNy>(
+	return losClient<InnloggetBrukerDto>(
 		{ url: `/api/fleromrade/${omrade}/innlogget-bruker`, method: 'GET', signal },
 		options,
 	);
@@ -4261,7 +4261,7 @@ export function useHentOppgavekoerForSaksbehandlerSomAvdelingsleder<
 }
 
 /**
- * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger. Ungdomsprogramytelsen har behandlinger samlet, klager og feilutbetalinger.
  * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
  */
 export const hentStatusfordeling = (
@@ -4307,7 +4307,7 @@ export type HentStatusfordelingQueryResult = NonNullable<Awaited<ReturnType<type
 export type HentStatusfordelingQueryError = ErrorType<void>;
 
 /**
- * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger. Ungdomsprogramytelsen har behandlinger samlet, klager og feilutbetalinger.
  * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
  */
 export function useHentStatusfordeling<
@@ -4330,7 +4330,7 @@ export function useHentStatusfordeling<
 	queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger. Ungdomsprogramytelsen har behandlinger samlet, klager og feilutbetalinger.
  * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
  */
 export function useHentStatusfordeling<
@@ -4353,7 +4353,7 @@ export function useHentStatusfordeling<
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger. Ungdomsprogramytelsen har behandlinger samlet, klager og feilutbetalinger.
  * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
  */
 export function useHentStatusfordeling<
@@ -4368,7 +4368,7 @@ export function useHentStatusfordeling<
 	queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger.
+ * K9 har statuskort per behandlingsgruppe. Aktivitetspenger har behandlinger samlet, del 1, del 2, klager og feilutbetalinger. Ungdomsprogramytelsen har behandlinger samlet, klager og feilutbetalinger.
  * @summary Hent statusfordeling, tellingen vises som kort på toppen av siden
  */
 export function useHentStatusfordeling<

@@ -38,7 +38,7 @@ initApm({
 	},
 });
 
-// Må kalles etter initApm(). AppContainer lastes dynamisk lenger ned, så Home.tsx
+// Må kalles etter initApm(). AppContainer lastes dynamisk lenger ned, så OmrådeApp.tsx
 // (som rendrer <ApmRoutes>) evalueres først når integrasjonen er på plass.
 enableApmReactRouterV6({ createRoutesFromChildren, matchRoutes, Routes, useLocation, useNavigationType });
 

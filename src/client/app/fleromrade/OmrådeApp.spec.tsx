@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { InnloggetBrukerDtoNy, Tilganger } from 'api/generated/los.schemas';
+import type { InnloggetBrukerDto, Tilganger } from 'api/generated/los.schemas';
 import { useInnloggetBruker } from 'fleromrade/api/innloggetBrukerQueries';
 import { useInnloggetBrukersOmråder } from 'fleromrade/api/områdeQueries';
 import type { ReactNode } from 'react';
@@ -50,7 +50,7 @@ const ingenTilganger: Tilganger = {
 };
 
 const medBruker = (tilganger: Partial<Tilganger>, områder: string[] = ['AKTIVITETSPENGER']) => {
-	const bruker: InnloggetBrukerDtoNy = {
+	const bruker: InnloggetBrukerDto = {
 		brukerIdent: 'Z123456',
 		epost: 'ola.nordmann@nav.no',
 		finnesISaksbehandlerTabell: true,

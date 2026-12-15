@@ -1,8 +1,6 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AppContext from 'app/AppContext';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	type FeltverdiOppgavefilter,
 	type Oppgavefelt,
@@ -11,11 +9,16 @@ import {
 	Synlighet,
 	TolkesSom,
 	type Verdiforklaring,
-} from './filterTsTypes';
+} from 'filter/filterTsTypes';
+import { useHentAntallOppgaver, useValiderOppgaveQuery } from 'fleromrade/api/oppgaveQueries';
+import { mutationResultat, renderMedOmråde } from 'fleromrade/testUtils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import KøKriterieEditor from './KøKriterieEditor';
 
-const { post } = vi.hoisted(() => ({ post: vi.fn() }));
-vi.mock('utils/reactQueryConfig', () => ({ axiosInstance: { post } }));
+vi.mock('fleromrade/api/oppgaveQueries');
+
+/** Svaret backend gir på valideringen. Kalles med queryen som sendes til validering. */
+const valider = vi.fn<(query: OppgaveQuery) => boolean>();
 
 type Bruker = ReturnType<typeof userEvent.setup>;
 
@@ -79,19 +82,17 @@ const felter: Oppgavefelt[] = [
 function visEditor(initialQuery?: OppgaveQuery) {
 	const lagre = vi.fn<(query: OppgaveQuery) => void>();
 	const avbryt = vi.fn();
-	const client = new QueryClient({ defaultOptions: { mutations: { retry: false, gcTime: 0 } } });
-	const visning = render(
-		<QueryClientProvider client={client}>
-			<AppContext.Provider value={{ felter }}>
-				<KøKriterieEditor
-					initialQuery={initialQuery}
-					lagre={lagre}
-					avbryt={avbryt}
-					tittel="Kriterier for testkø"
-					hovedknappTekst="Lagre"
-				/>
-			</AppContext.Provider>
-		</QueryClientProvider>,
+	const visning = renderMedOmråde(
+		<AppContext.Provider value={{ felter }}>
+			<KøKriterieEditor
+				initialQuery={initialQuery}
+				lagre={lagre}
+				avbryt={avbryt}
+				tittel="Kriterier for testkø"
+				hovedknappTekst="Lagre"
+			/>
+		</AppContext.Provider>,
+		{ område: 'K9', sti: '/k9' },
 	);
 	return { ...visning, lagre, avbryt };
 }
@@ -107,14 +108,22 @@ async function lagreOgÅpneIgjen(user: Bruker, visning: ReturnType<typeof visEdi
 	await user.click(screen.getByRole('button', { name: 'Lagre' }));
 	const query: OppgaveQuery = { filtere: [filter], select: [], order: [] };
 	await waitFor(() => expect(visning.lagre).toHaveBeenCalledExactlyOnceWith(query));
-	expect(post).toHaveBeenCalledWith('/api/k9-los-api/ny-oppgavestyring/oppgave/validate', query);
+	expect(valider).toHaveBeenCalledWith(query);
 	visning.unmount();
 	return visEditor(query);
 }
 
 beforeEach(() => {
-	post.mockReset();
-	post.mockResolvedValue({ data: true });
+	valider.mockReset();
+	valider.mockReturnValue(true);
+	vi.mocked(useValiderOppgaveQuery).mockReturnValue(
+		mutationResultat({
+			mutate: vi.fn((query: OppgaveQuery, options: { onSuccess: (gyldig: boolean) => void }) =>
+				options.onSuccess(valider(query)),
+			),
+		}),
+	);
+	vi.mocked(useHentAntallOppgaver).mockReturnValue(mutationResultat());
 });
 
 describe('KøKriterieEditor', () => {
@@ -314,7 +323,7 @@ describe('KøKriterieEditor', () => {
 	});
 
 	it('lagrer ikke når backend avviser kriteriene', async () => {
-		post.mockResolvedValue({ data: false });
+		valider.mockReturnValue(false);
 		const user = userEvent.setup();
 		const { lagre } = visEditor({
 			filtere: [
@@ -342,6 +351,6 @@ describe('KøKriterieEditor', () => {
 		await user.click(screen.getByRole('button', { name: 'Avbryt' }));
 		expect(avbryt).toHaveBeenCalledOnce();
 		expect(lagre).not.toHaveBeenCalled();
-		expect(post).not.toHaveBeenCalled();
+		expect(valider).not.toHaveBeenCalled();
 	});
 });
