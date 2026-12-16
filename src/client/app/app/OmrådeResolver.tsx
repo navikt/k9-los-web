@@ -1,20 +1,16 @@
 import { BodyShort, Box, Button, Heading, LocalAlert, VStack } from '@navikt/ds-react';
 import { useInnloggetBrukersOmråder } from 'fleromrade/api/områdeQueries';
 import { OmrådeProvider } from 'fleromrade/OmrådeContext';
-import { basisstiForOmråde, k9LegacySti, områdenavn } from 'fleromrade/områder';
+import { basisstiForOmråde, type Område, områdenavn } from 'fleromrade/områder';
 import { type FunctionComponent, type ReactElement, useEffect } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 
 interface OwnProps {
-	/** K9 på legacy-API. */
-	k9Legacy: (kanBytteOmråde: boolean) => ReactElement;
-	/** Skallet for områder på ny API. Rendres med området i konteksten. */
+	/** Skallet for områdene. Rendres med området i konteksten. */
 	fleromrade: ReactElement;
 }
 
-type Appvalg = 'K9_LEGACY' | 'K9_NY' | 'AKTIVITETSPENGER' | 'UNGDOMSPROGRAMYTELSEN';
-
-const k9NySti = basisstiForOmråde.K9;
+const k9Sti = basisstiForOmråde.K9;
 const aktivitetspengerSti = basisstiForOmråde.AKTIVITETSPENGER;
 const ungdomsprogramytelsenSti = basisstiForOmråde.UNGDOMSPROGRAMYTELSEN;
 const gammelAktivitetspengerSti = '/akt';
@@ -47,14 +43,7 @@ const IngenTilgang = () => (
 	</Side>
 );
 
-const stiForValg: Record<Appvalg, string> = {
-	K9_LEGACY: k9LegacySti,
-	K9_NY: k9NySti,
-	AKTIVITETSPENGER: aktivitetspengerSti,
-	UNGDOMSPROGRAMYTELSEN: ungdomsprogramytelsenSti,
-};
-
-const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) => {
+const OmrådeResolver: FunctionComponent<OwnProps> = ({ fleromrade }) => {
 	const { data: områder, isPending, isError, refetch } = useInnloggetBrukersOmråder();
 	const { pathname, search, hash } = useLocation();
 	const navigate = useNavigate();
@@ -85,14 +74,8 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) 
 		);
 	}
 
-	const valg: Appvalg[] = [];
-	const erProd = window.location.hostname.includes('intern.nav.no');
-	// Verdikjeden bruker Docker-tjenestenavnet og skal oppføre seg som prod.
-	const erVerdikjede = window.location.hostname === 'k9-los-web';
-	if (områder.includes('K9')) {
-		if (!erProd && !erVerdikjede) valg.push('K9_LEGACY');
-		valg.push('K9_NY');
-	}
+	const valg: Område[] = [];
+	if (områder.includes('K9')) valg.push('K9');
 	if (områder.includes('AKTIVITETSPENGER')) valg.push('AKTIVITETSPENGER');
 	if (områder.includes('UNGDOMSPROGRAMYTELSEN')) valg.push('UNGDOMSPROGRAMYTELSEN');
 
@@ -117,17 +100,14 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) 
 		hash,
 	});
 
-	if (harPrefiks(pathname, k9NySti)) {
-		return valg.includes('K9_NY') ? (
+	if (harPrefiks(pathname, k9Sti)) {
+		return valg.includes('K9') ? (
 			<OmrådeProvider område="K9" kanBytteOmråde={kanBytteOmråde}>
 				{fleromrade}
 			</OmrådeProvider>
 		) : (
 			<IngenTilgang />
 		);
-	}
-	if (harPrefiks(pathname, k9LegacySti)) {
-		return valg.includes('K9_LEGACY') ? k9Legacy(kanBytteOmråde) : <IngenTilgang />;
 	}
 	if (harPrefiks(pathname, aktivitetspengerSti)) {
 		return valg.includes('AKTIVITETSPENGER') ? (
@@ -159,14 +139,9 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) 
 						<BodyShort>Velg hvilket område du skal arbeide med.</BodyShort>
 					</VStack>
 					<VStack align="start" gap="space-12">
-						{valg.includes('K9_LEGACY') && (
-							<Button variant="secondary" onClick={() => navigate(tilOmråde(k9LegacySti))}>
-								{områdenavn.K9} (legacy)
-							</Button>
-						)}
-						{valg.includes('K9_NY') && (
-							<Button variant="secondary" onClick={() => navigate(tilOmråde(k9NySti))}>
-								{områdenavn.K9} {valg.includes('K9_LEGACY') && '(ny)'}
+						{valg.includes('K9') && (
+							<Button variant="secondary" onClick={() => navigate(tilOmråde(k9Sti))}>
+								{områdenavn.K9}
 							</Button>
 						)}
 						{valg.includes('AKTIVITETSPENGER') && (
@@ -185,7 +160,7 @@ const OmrådeResolver: FunctionComponent<OwnProps> = ({ k9Legacy, fleromrade }) 
 		);
 	}
 
-	return <Navigate replace to={tilOmråde(stiForValg[valg[0]])} />;
+	return <Navigate replace to={tilOmråde(basisstiForOmråde[valg[0]])} />;
 };
 
 export default OmrådeResolver;

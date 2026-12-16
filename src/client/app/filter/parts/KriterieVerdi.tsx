@@ -7,7 +7,6 @@ import {
 	useDatepicker,
 	useRangeDatepicker,
 } from '@navikt/ds-react';
-import GrupperteKriterierVelger from 'avdelingsleder/behandlingskoerV3/components/GrupperteKriterierVelger';
 import dayjs from 'dayjs';
 import { FilterContext } from 'filter/FilterContext';
 import type { IdentifiedFeltverdiOppgavefilter } from 'filter/filterFrontendTypes';
@@ -20,6 +19,7 @@ import {
 	mapStringToBooleanArray,
 	OPERATORS,
 } from 'filter/utils';
+import GrupperteKriterierVelger from 'fleromrade/avdelingsleder/koer/components/GrupperteKriterierVelger';
 import type React from 'react';
 import { useContext } from 'react';
 import MultiSelectKriterie from './MultiSelectKriterie';

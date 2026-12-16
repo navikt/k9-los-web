@@ -1,5 +1,5 @@
 import type {
-	InnloggetBrukerDtoNy,
+	InnloggetBrukerDto,
 	OppgaveKo,
 	OppgaveSammendragDto,
 	ReservasjonMedOppgaverDto,
@@ -8,7 +8,7 @@ import type {
 
 // Formen er hentet fra faktiske svar fra backend.
 
-export const innloggetBruker: InnloggetBrukerDtoNy = {
+export const innloggetBruker: InnloggetBrukerDto = {
 	brukerIdent: 'Z123456',
 	epost: 'saksbehandler.sara@nav.no',
 	finnesISaksbehandlerTabell: true,

@@ -5,9 +5,9 @@ import type { FunctionComponent } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
- * AppIndex bruker to nivåer av ApmErrorBoundary: den indre lar header og
- * sesjonsmodal overleve en krasj i sideinnholdet, den ytre fanger feil i
- * resolveren og headeren. Testene under låser de to egenskapene det hviler på –
+ * AppIndex og OmrådeApp gir to nivåer av ApmErrorBoundary: den indre i OmrådeApp lar
+ * header og sesjonsmodal overleve en krasj i sideinnholdet, den ytre i AppIndex fanger
+ * feil i resolveren og headeren. Testene under låser de to egenskapene det hviler på –
  * at den indre isolerer, og at den ikke lar feilen boble videre og bli
  * dobbeltrapportert.
  */

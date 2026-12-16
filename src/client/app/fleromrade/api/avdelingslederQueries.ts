@@ -55,8 +55,8 @@ import type { OppgavekøV3, OppgavekøV3Enkel } from 'types/OppgavekøV3Type';
 import { fraKlientQuery, tilKlientQuery } from './oppgaveQuery';
 
 /**
- * Hooks for avdelingsleder på den genererte klienten, med samme signaturer som legacy-hookene i
- * `api/queries/avdelingslederQueries`. Komponentene er kopiert fra K9 og trenger dermed nesten ingen endringer.
+ * Hooks for avdelingsleder på den genererte klienten, med samme signaturer som de tidligere legacy-hookene.
+ * Komponentene er kopiert fra K9 og trenger dermed nesten ingen endringer.
  *
  * Flere svar fra backend avviker fra OpenAPI-spec-en (se `oppgaveQuery.ts`). Typene under beskriver det
  * backend faktisk sender.

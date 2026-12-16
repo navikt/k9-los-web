@@ -1,4 +1,4 @@
-import type { InnloggetBrukerDtoNy, OppgaveSammendragDto, ReservasjonsinfoDto } from 'api/generated/los.schemas';
+import type { InnloggetBrukerDto, OppgaveSammendragDto, ReservasjonsinfoDto } from 'api/generated/los.schemas';
 import { dateTimeFormat } from 'utils/dateUtils';
 
 export interface OppgaveModalInnhold {
@@ -14,7 +14,7 @@ const reservertAv = (reservasjon: ReservasjonsinfoDto) =>
 
 export const oppgaveModalInnhold = (
 	oppgave: OppgaveSammendragDto,
-	bruker: InnloggetBrukerDtoNy,
+	bruker: InnloggetBrukerDto,
 	reservasjon: ReservasjonsinfoDto | null,
 ): OppgaveModalInnhold => {
 	const kanReservere = bruker.tilganger.reservering;
