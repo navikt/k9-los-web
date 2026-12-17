@@ -21,7 +21,10 @@ test('kan legge en reservert oppgave tilbake i felles kø', async ({ page, reque
 	await expect(rad).toBeVisible();
 	await åpneHandlinger(page, reservertOppgave.saksnummer);
 	await page.getByRole('menuitem', { name: /Legg oppgave tilbake i felles kø/ }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Opphev reservasjon', exact: true }).click();
+	const dialog = page.getByRole('dialog', { name: 'Legge oppgaven tilbake i felles kø?', exact: true });
+	await dialog.getByRole('button', { name: 'Opphev reservasjon', exact: true }).click();
+	// Dialogen skjuler resten av siden for skjermlesere, så raden er usynlig for getByRole til den lukkes.
+	await expect(dialog).not.toBeVisible();
 	await expect(rad).toHaveCount(0);
 
 	// Ny innlasting og API-oppslag bekrefter at backend har lagret endringen.
@@ -67,7 +70,8 @@ test('kan flytte reservasjon til en annen saksbehandler', async ({ page, request
 	await åpneHandlinger(page, reservertOppgave.saksnummer);
 	await page.getByRole('menuitem', { name: 'Endre og/eller flytte reservasjon' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Endre reservasjon', exact: true });
-	await dialog.getByRole('combobox', { name: 'Saksbehandler', exact: true }).fill('Lars');
+	await dialog.getByRole('combobox', { name: 'Saksbehandler', exact: true }).click();
+	await dialog.getByRole('combobox', { name: 'Filtrer', exact: true }).fill('Lars');
 	await page.getByRole('option', { name: 'Saksbehandler Lars', exact: true }).click();
 	await dialog.getByLabel('Reservert til og med', { exact: true }).fill(nyDato.format('DD.MM.YYYY'));
 	await dialog.getByLabel('Kommentar', { exact: true }).fill(kommentar);
