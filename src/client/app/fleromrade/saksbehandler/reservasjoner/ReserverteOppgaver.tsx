@@ -19,8 +19,8 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { idKolonneTittel } from 'saksbehandler/tabellvisning';
 import { dateFormat, getDateAndTime } from 'utils/dateUtils';
 import SammenleggbarOverskrift from '../SammenleggbarOverskrift';
-import FlyttReservasjonModal from './FlyttReservasjonModal';
-import OpphevReservasjonModal from './OpphevReservasjonModal';
+import FlyttReservasjonDialog from './FlyttReservasjonDialog';
+import OpphevReservasjonDialog from './OpphevReservasjonDialog';
 import { RAD_NØKKEL_ATTRIBUTT, useRadFlyttAnimasjon } from './radFlyttAnimasjon';
 import styles from './reserverteOppgaver.module.css';
 import {
@@ -191,7 +191,7 @@ const ReservertOppgaveRad = ({ oppgave, reservasjon, antallOppgaverIReservasjone
 								<ActionMenu.Item
 									onSelect={() =>
 										setModal(
-											<OpphevReservasjonModal
+											<OpphevReservasjonDialog
 												reservasjonsnøkler={[reservasjon.reservasjonsnøkkel]}
 												antallOppgaver={antallOppgaverIReservasjonen}
 												lukk={lukk}
@@ -212,7 +212,7 @@ const ReservertOppgaveRad = ({ oppgave, reservasjon, antallOppgaverIReservasjone
 								<ActionMenu.Item
 									onSelect={() =>
 										setModal(
-											<FlyttReservasjonModal
+											<FlyttReservasjonDialog
 												reservasjon={reservasjon}
 												antallOppgaver={antallOppgaverIReservasjonen}
 												lukk={lukk}

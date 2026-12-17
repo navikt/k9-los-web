@@ -6,5 +6,8 @@ import { afterEach } from 'vitest';
 
 dayjs.extend(durationPlugin);
 
+// jsdom mangler scrollIntoView, som Aksels ComboboxSingle kaller når lista åpnes.
+Element.prototype.scrollIntoView ??= () => {};
+
 // Uten `globals: true` registrerer ikke Testing Library opprydding selv.
 afterEach(cleanup);
