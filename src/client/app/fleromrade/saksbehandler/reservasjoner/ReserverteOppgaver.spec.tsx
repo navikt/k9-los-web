@@ -249,7 +249,8 @@ describe('ReserverteOppgaver', () => {
 		await user.click(screen.getByRole('menuitem', { name: 'Endre og/eller flytte reservasjon' }));
 
 		const dialog = screen.getByRole('dialog', { name: 'Endre reservasjon' });
-		await user.click(within(dialog).getByRole('combobox', { name: 'Saksbehandler' }));
+		// ComboboxSingle setter aria-label med valgt verdi i 100 ms (VoiceOver-workaround), så vi venter på label-navnet.
+		await user.click(await within(dialog).findByRole('combobox', { name: 'Saksbehandler' }));
 		await user.click(within(dialog).getByRole('option', { name: 'Saksbehandler Lars' }));
 		await user.type(within(dialog).getByRole('textbox', { name: 'Kommentar' }), 'Ferie');
 		await user.click(within(dialog).getByRole('button', { name: 'Lagre' }));

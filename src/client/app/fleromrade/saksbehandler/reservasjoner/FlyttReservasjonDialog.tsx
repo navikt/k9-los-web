@@ -6,10 +6,10 @@ import {
 	InlineMessage,
 	Skeleton,
 	TextField,
-	UNSAFE_Combobox,
 	useDatepicker,
 	VStack,
 } from '@navikt/ds-react';
+import { ComboboxSingle } from '@navikt/ds-react/PREVIEW/ComboboxSingle';
 import type { ReservasjonsinfoDto } from 'api/generated/los.schemas';
 import dayjs from 'dayjs';
 import { useEndreReservasjoner, useSaksbehandlereForReservasjon } from 'fleromrade/api/saksbehandlerQueries';
@@ -92,12 +92,11 @@ const FlyttReservasjonDialog = ({ reservasjon, antallOppgaver, lukk, onEndret }:
 							{henterSaksbehandlere && <Skeleton height={80} />}
 							{isError && <InlineMessage status="error">Kunne ikke hente saksbehandlere</InlineMessage>}
 							{saksbehandlere && (
-								<UNSAFE_Combobox
+								<ComboboxSingle
 									label="Saksbehandler"
 									options={valg}
-									selectedOptions={valg.filter((v) => v.value === brukerIdent)}
-									onToggleSelected={(verdi, valgt) => setBrukerIdent(valgt ? verdi : '')}
-									shouldAutocomplete
+									value={brukerIdent || null}
+									onChange={(verdi) => setBrukerIdent(verdi ?? '')}
 									error={feil.saksbehandler}
 								/>
 							)}
